@@ -27,6 +27,11 @@ def generate_launch_description():
         'config',
         'motor_control.yaml',
     )
+    imu_filter_config = os.path.join(
+        get_package_share_directory('imu_ros2_device'),
+        'config',
+        'imu_filter_param.yaml'
+    )
     return LaunchDescription([
 
         Node(
@@ -57,5 +62,16 @@ def generate_launch_description():
             output='screen',
             parameters=[config_path_dir],
         )
+        # IMU驱动
+        # Node(
+        #     package='imu_ros2_device',
+        #     executable='ybimu_driver',
+        # name='df_front_steering',
+        # ),
+        # Node(
+        #     package='imu_filter_madgwick',
+        #     executable='imu_filter_madgwick',
+        #     parameters=[imu_filter_config]
+        # )
     ])
 

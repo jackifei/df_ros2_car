@@ -24,10 +24,11 @@ class ybimu_driver(Node):
 
 
     def init_topic(self):
-        port_list = ["/dev/ttyUSB3"]
+        port_list = ["/dev/ttyIMU"]
         for port in port_list:
             try:
                 self.robot = YbImuSerial(port)
+                self.robot.set_algo_type(algo=9)
                 self.get_logger().info("Open Ybimu Port OK:%s" % port)
                 break
             except:
@@ -102,6 +103,34 @@ class ybimu_driver(Node):
         else:
             return True
 
+    def destroy_node(self):
+        self.get_logger().info('停止节点...')
+
+        # 1) 停止定时器，避免销毁后还往已关闭的串口取数据
+        if getattr(self, 'timer', None) is not None:
+            try:
+                self.timer.cancel()
+            except Exception:
+                pass
+
+        # 2) 直接关闭底层串口。
+        #    YbImuLib 未暴露 close()，只能操作 self.robot._dev。
+        #    关闭后，_data_handle 线程里的 inWaiting()/read_all()
+        #    会抛 SerialException，daemon 线程随之终止。
+        if self.robot is not None:
+            try:
+                # self.robot._dev()
+                dev = getattr(self.robot, '_dev', None)
+                if dev is not None and getattr(dev, 'is_open', False):
+                    dev.close()
+                    self.get_logger().info('YbImu serial closed')
+            except Exception as e:
+                self.get_logger().warn(f'close serial error: {e}')
+
+            # 3) 释放引用，让 YbImuSerial.__del__ 有机会执行（其内部 close 幂等）
+            self.robot = None
+
+        super().destroy_node()
 
 
 def main(args=None):
@@ -116,6 +145,7 @@ def main(args=None):
         pass
     finally:
         node.destroy_node()
+        rclpy.shutdown()
 
 
 if __name__ == "__main__":

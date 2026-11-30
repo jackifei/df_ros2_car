@@ -598,11 +598,11 @@ class FrontSteeringNode(Node):
                     # self.get_logger().info(resp)
                     if status is not None:
                         status_val = status[0]
-                        self.get_logger().info(
-                            f'实时转向角={self._real_steering_deg:.2f}°, '
-                            f'使能={bool(status_val & STATUS_ENS)}, '
-                            f'到位={bool(status_val & STATUS_PRF)}, '
-                            f'堵转={bool(status_val & STATUS_CGI)}')
+                        # self.get_logger().info(
+                        #     f'实时转向角={self._real_steering_deg:.2f}°, '
+                        #     f'使能={bool(status_val & STATUS_ENS)}, '
+                        #     f'到位={bool(status_val & STATUS_PRF)}, '
+                        #     f'堵转={bool(status_val & STATUS_CGI)}')
             except Exception as exc:  # noqa: BLE001
                 self.get_logger().debug(f'通讯循环异常: {exc}')
         # 退出前断开使能（串口仍由本线程独占）
@@ -670,6 +670,18 @@ class FrontSteeringNode(Node):
         # 航向角滤波器，得到中指滤波和一阶低通滤波器之后的数据
         yaw_filtered = self._filter_yaw(yaw)
         self._current_yaw = yaw_filtered
+
+        # 航向保持 PID 修正（度）
+        heading_correction_deg = self._compute_heading_correction(yaw_filtered)
+
+        base_deg = math.degrees(yaw_filtered)
+        total_deg = self._steering_sign * (base_deg + heading_correction_deg)
+        total_deg = max(-self._angle_limit_deg,
+                        min(self._angle_limit_deg, total_deg))
+
+        target_pulses = self.center_pos + int(round(total_deg * self._pulses_per_degree))
+        target_pulses = max(0, target_pulses)
+        self.get_logger().info(f'航向={self._current_yaw:.3F},PID={heading_correction_deg},参数={target_pulses}')
         # self._accept_valid_imu(now, yaw_filtered)
 
     @staticmethod
@@ -867,8 +879,8 @@ class FrontSteeringNode(Node):
         delta  = self.cmd_vel_to_delta_(linear_x=linear_x,angular_z=angular_z)
         pulse,deg = self.delta_to_pulse(delta)
 
-        self.get_logger().info(f'线速度={linear_x:.2F} 角速度={angular_z:.2F} 转向角={deg:.2F} 脉冲数={pulse}')
-        self.get_logger().info(f'航向={self._current_yaw:.3F}')
+        # self.get_logger().info(f'线速度={linear_x:.2F} 角速度={angular_z:.2F} 转向角={deg:.2F} 脉冲数={pulse}')
+        # self.get_logger().info(f'航向={self._current_yaw:.3F}')
 
         self._current_target_pulses = pulse
         # 值改变发送一次标志位
