@@ -3,7 +3,10 @@
   <component name="ChangeListManager">
     <list default="true" id="9a9133e0-1172-4fee-ad77-a99bfcfbf683" name="更改" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/df_motor_ctr/config/front_steering.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/src/df_motor_ctr/config/front_steering.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/df_motor_ctr/config/motor_control.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/src/df_motor_ctr/config/motor_control.yaml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/df_motor_ctr/df_motor_ctr/front_steering_test.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/df_motor_ctr/df_motor_ctr/front_steering_test.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/df_motor_ctr/df_motor_ctr/motor_control.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/df_motor_ctr/df_motor_ctr/motor_control.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/df_motor_ctr/launch/front_steering_test.launch.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/df_motor_ctr/launch/front_steering_test.launch.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/imu_ros2_device/imu_ros2_device/ybimu_driver.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/imu_ros2_device/imu_ros2_device/ybimu_driver.py" afterDir="false" />
     </list>
@@ -139,6 +142,7 @@
       <workItem from="1795684387765" duration="2610000" />
       <workItem from="1795749253016" duration="7600000" />
       <workItem from="1796022068118" duration="10048000" />
+      <workItem from="1796190801634" duration="8944000" />
     </task>
     <servers />
   </component>

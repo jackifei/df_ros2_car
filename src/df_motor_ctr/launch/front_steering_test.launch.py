@@ -32,12 +32,28 @@ def generate_launch_description():
         'config',
         'imu_filter_param.yaml'
     )
+    # IMU 驱动节点
+    imu_driver_node = Node(
+        package='imu_ros2_device',
+        executable='ybimu_driver',
+        name='ybimu_node',
+        output='screen',
+    )
+
+    # IMU 滤波节点
+    imu_filter_node = Node(
+        package='imu_filter_madgwick',
+        executable='imu_filter_madgwick_node',  # 修正：正确的可执行名
+        name='imu_filter_madgwick',
+        output='screen',
+        parameters=[imu_filter_config],
+    )
     return LaunchDescription([
 
         Node(
             package='df_joy_sbus',
             executable='sbus_joy',
-            name='sbus_joy',    # 手柄节点
+            name='sbus_joy',    # 手柄 节点
             output='screen',
             parameters=[sbus_config],
         ),
@@ -61,17 +77,8 @@ def generate_launch_description():
             name='df_front_steering',  # 前轮转向
             output='screen',
             parameters=[config_path_dir],
-        )
-        # IMU驱动
-        # Node(
-        #     package='imu_ros2_device',
-        #     executable='ybimu_driver',
-        # name='df_front_steering',
-        # ),
-        # Node(
-        #     package='imu_filter_madgwick',
-        #     executable='imu_filter_madgwick',
-        #     parameters=[imu_filter_config]
-        # )
+        ),
+        imu_driver_node,
+        imu_filter_node,
     ])
 

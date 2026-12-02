@@ -661,7 +661,8 @@ class FrontSteeringNode(Node):
         if yaw is None:
             self._handle_invalid_imu(now)
             return
-
+        self.get_logger().info(f'航向={yaw:.3F}')
+        # self._accept_valid_imu(now, yaw_filtered)
         if self._current_yaw is not None:
             delta = self._normalize_angle(yaw - self._current_yaw)
             if abs(math.degrees(delta)) > self._yaw_jump_max_deg:
@@ -681,7 +682,7 @@ class FrontSteeringNode(Node):
 
         target_pulses = self.center_pos + int(round(total_deg * self._pulses_per_degree))
         target_pulses = max(0, target_pulses)
-        self.get_logger().info(f'航向={self._current_yaw:.3F},PID={heading_correction_deg},参数={target_pulses}')
+        # self.get_logger().info(f'航向={self._current_yaw:.3F},PID={heading_correction_deg},参数={target_pulses}')
         # self._accept_valid_imu(now, yaw_filtered)
 
     @staticmethod
@@ -1070,7 +1071,7 @@ def main(args=None):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        rclpy.try_shutdown()
 
 
 if __name__ == '__main__':

@@ -136,16 +136,16 @@ class ybimu_driver(Node):
 def main(args=None):
     rclpy.init(args=args)
     node = ybimu_driver("ybimu_node")
-    node.init_topic()
-    if not node.ready():
-        return
     try:
+        node.init_topic()
+        if not node.ready():
+            return
         rclpy.spin(node)
     except KeyboardInterrupt:
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        rclpy.try_shutdown()
 
 
 if __name__ == "__main__":
