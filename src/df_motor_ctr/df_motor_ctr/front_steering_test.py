@@ -811,6 +811,9 @@ class FrontSteeringNode(Node):
                 self._last_heading_correction_deg = 0.0
                 return 0.0
         # ---------- 直行判定 ----------
+        直行判定有问题，不能使用航向角，应该使用
+
+
         is_straight = abs(steering_rad) <= self._straight_steering_threshold
         if self._calibrating:
             is_straight = True
@@ -824,6 +827,7 @@ class FrontSteeringNode(Node):
                 return 0.0
 
         if not is_straight:
+            self.get_logger().info(f'不是直行')
             self._disable_heading_control()
             self._last_heading_correction_deg = 0.0
             return 0.0

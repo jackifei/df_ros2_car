@@ -55,7 +55,7 @@
     # ---- IMU 订阅与航向 PID 参数 ----
     imu_topic: '/imu/data_raw'
     heading_control_enabled: true
-    straight_steering_threshold: 0.03
+    straight_steering_threshold: 0.03   # 直行航向判定阈值
     heading_settle_time: 1.2
 
     # ---- IMU 故障检测与恢复参数 ----
