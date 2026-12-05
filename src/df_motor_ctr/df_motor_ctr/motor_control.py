@@ -503,7 +503,7 @@ class channel_MBRTU(Node):
                 self.last_target_linespeed_r = self.target_linespeed_r
 
                 self._speed_dirty = True
-                self.get_logger().info(f'回调 左轮转速={self.target_l_rpm} 右轮转速={self.target_r_rpm}')
+                # self.get_logger().info(f'回调 左轮转速={self.target_l_rpm} 右轮转速={self.target_r_rpm}')
 
         # if not switch06 :
         #     self._button_preess_status = False
@@ -651,7 +651,7 @@ class channel_MBRTU(Node):
             if self._write_speed(self.target_l_rpm, self.target_r_rpm):
                 self._last_write_l_rpm = self.target_l_rpm
                 self._last_write_r_rpm = self.target_r_rpm
-                self.get_logger().info(f"左轮速度：{self._last_write_l_rpm}右轮速度：{self._last_write_r_rpm}")
+                # self.get_logger().info(f"左轮速度：{self._last_write_l_rpm}右轮速度：{self._last_write_r_rpm}")
                 self._speed_dirty = False
 
     def _do_quick_stop(self):

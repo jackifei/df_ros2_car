@@ -225,6 +225,8 @@ class FrontSteeringNode(Node):
         self._home_retry_count = 0
         self._max_home_retry = 3
 
+
+
         # 转向命令状态
         self._cmd_angle_rad = 0.0
         self._last_heading_correction_deg = 0.0
@@ -661,7 +663,18 @@ class FrontSteeringNode(Node):
         if yaw is None:
             self._handle_invalid_imu(now)
             return
-        self.get_logger().info(f'航向={yaw:.3F}')
+        # ---------- 加速度计 (m/s^2) ----------
+        # ax = msg.linear_acceleration.x
+        # ay = msg.linear_acceleration.y
+        # az = msg.linear_acceleration.z
+        #
+        # # ---------- 陀螺仪 (rad/s) ----------
+        # gx = msg.angular_velocity.x
+        # gy = msg.angular_velocity.y
+        # gz = msg.angular_velocity.z
+        #
+        # self.get_logger().info(f'航{yaw:.2F},陀螺仪={gx:.2F}-{gy:.2F}-{gz:.2F},加速度={ax:.2F}-{ay:.2F}-{az:.2F}')
+
         # self._accept_valid_imu(now, yaw_filtered)
         if self._current_yaw is not None:
             delta = self._normalize_angle(yaw - self._current_yaw)
@@ -672,6 +685,10 @@ class FrontSteeringNode(Node):
         yaw_filtered = self._filter_yaw(yaw)
         self._current_yaw = yaw_filtered
 
+        # 在不进行转向的时候，超时过2秒，未接收到转向指令，则进行直行测试
+        # 超时判定
+
+        # 在检测到
         # 航向保持 PID 修正（度）
         heading_correction_deg = self._compute_heading_correction(yaw_filtered)
 
@@ -682,7 +699,7 @@ class FrontSteeringNode(Node):
 
         target_pulses = self.center_pos + int(round(total_deg * self._pulses_per_degree))
         target_pulses = max(0, target_pulses)
-        # self.get_logger().info(f'航向={self._current_yaw:.3F},PID={heading_correction_deg},参数={target_pulses}')
+        self.get_logger().info(f'航向={self._current_yaw:.2F},PID={heading_correction_deg},参数={target_pulses}')
         # self._accept_valid_imu(now, yaw_filtered)
 
     @staticmethod
@@ -774,6 +791,7 @@ class FrontSteeringNode(Node):
         """计算直线航向保持修正量（度）。标定模式下强制保持锁定航向。"""
         now = self.get_clock().now()
 
+        # ---------- 前置检查 ----------
         if not self._heading_control_enabled:
             self._disable_heading_control()
             self._last_heading_correction_deg = 0.0
@@ -792,7 +810,7 @@ class FrontSteeringNode(Node):
                 self._mark_imu_fault()
                 self._last_heading_correction_deg = 0.0
                 return 0.0
-
+        # ---------- 直行判定 ----------
         is_straight = abs(steering_rad) <= self._straight_steering_threshold
         if self._calibrating:
             is_straight = True
@@ -810,11 +828,12 @@ class FrontSteeringNode(Node):
             self._last_heading_correction_deg = 0.0
             return 0.0
 
+        # ---------- 等待 settle 后激活 ----------
         if not self._heading_control_active:
             if self._straight_start_time is None:
                 self._straight_start_time = now
             settle = (now - self._straight_start_time).nanoseconds / 1e9
-            if settle < self._heading_settle_time:
+            if settle < self._heading_settle_time: # 航向稳定时间
                 self._last_heading_correction_deg = 0.0
                 return 0.0
             self._heading_reference = self._current_yaw
@@ -829,14 +848,14 @@ class FrontSteeringNode(Node):
             self._last_control_time = now
             self._last_heading_correction_deg = 0.0
             return 0.0
-
+        # ---------- dt ----------
         dt = (now - self._last_control_time).nanoseconds / 1e9
         if dt <= 0.0:
             self._last_heading_correction_deg = 0.0
             return 0.0
         if dt > 0.3:
             dt = 0.3
-
+        # ---------- 误差 ----------
         yaw_error_rad = self._normalize_angle(
             self._current_yaw - self._heading_reference)
         yaw_error_deg = math.degrees(yaw_error_rad)
@@ -873,32 +892,35 @@ class FrontSteeringNode(Node):
         switch07 = msg.switch07
 
         # 增加开关状态，用来启动定速前进
-
+        if not switch06 :
+            self._button_preess_status = False
+            angular_z = raw_channels[0]
+        else:
+            angular_z = 0.0
+            if not self._button_preess_status:
+                # 开始标定 启动航线标定时，需要转到航向标定，然后屏蔽转向机动作命令，然后一直向前前进，
+                # self._start_calibration()
+                # 航向修正标定（按钮触发 -> 保持航向 -> 自动保存归中补偿）
+                # self._finalize_calibration()
+                self._button_preess_status = True
         linear_x = raw_channels[2]
-        angular_z = raw_channels[0]
+
+        # 判断是否进行转向操作，并且需要判断是否超时2秒，如果超时2秒，则进行航向保持，如果没有，则不启用航向保持
+
+
         # 根据线速度和角速度以及车架计算前轮转向角
         delta  = self.cmd_vel_to_delta_(linear_x=linear_x,angular_z=angular_z)
         pulse,deg = self.delta_to_pulse(delta)
 
         # self.get_logger().info(f'线速度={linear_x:.2F} 角速度={angular_z:.2F} 转向角={deg:.2F} 脉冲数={pulse}')
-        # self.get_logger().info(f'航向={self._current_yaw:.3F}')
 
         self._current_target_pulses = pulse
         # 值改变发送一次标志位
         if self._pos_last_ != self._current_target_pulses and self._pos_change_trig == False:
             self._pos_change_trig = True
             self._pos_last_ = self._current_target_pulses
-            self.get_logger().info(f'目标位置={raw_channels[0]}')
-        if not switch06 :
-            self._button_preess_status = False
-        if switch06 and not self._button_preess_status:
-            # 开始标定
-            # self._start_calibration()
-            # 航向修正标定（按钮触发 -> 保持航向 -> 自动保存归中补偿）
-            # self._finalize_calibration()
-            # 先不进行标定
-            self.get_logger().info(f'6 标定开关打开={switch06}')
-            self._button_preess_status = True
+
+
 
     # ==================twist转换成前轮转向角 ================================================
     """线速度限制角速度，互相锁定速度，方便原地掉头等"""
