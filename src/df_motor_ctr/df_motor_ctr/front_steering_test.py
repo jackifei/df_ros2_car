@@ -268,6 +268,7 @@ class FrontSteeringNode(Node):
         self._calibrating = False
         self._calib_start_time = None
         self._calib_button_prev = False
+        self.is_straight = False
 
         # 按钮被按下状态
         self._button_preess_status = False
@@ -790,68 +791,6 @@ class FrontSteeringNode(Node):
     def _compute_heading_correction(self, steering_rad):
         """计算直线航向保持修正量（度）。标定模式下强制保持锁定航向。"""
         now = self.get_clock().now()
-
-        # ---------- 前置检查 ----------
-        if not self._heading_control_enabled:
-            self._disable_heading_control()
-            self._last_heading_correction_deg = 0.0
-            return 0.0
-        if self._imu_fault:
-            self._disable_heading_control()
-            self._last_heading_correction_deg = 0.0
-            return 0.0
-        if not self._imu_received or self._current_yaw is None:
-            self._disable_heading_control()
-            self._last_heading_correction_deg = 0.0
-            return 0.0
-        if self._last_imu_time is not None:
-            elapsed = (now - self._last_imu_time).nanoseconds / 1e9
-            if elapsed > self._imu_timeout:
-                self._mark_imu_fault()
-                self._last_heading_correction_deg = 0.0
-                return 0.0
-        # ---------- 直行判定 ----------
-        直行判定有问题，不能使用航向角，应该使用
-
-
-        is_straight = abs(steering_rad) <= self._straight_steering_threshold
-        if self._calibrating:
-            is_straight = True
-            if not self._heading_control_active:
-                self._heading_reference = self._current_yaw
-                self._heading_control_active = True
-                self._straight_start_time = None
-                self._reset_heading_pid()
-                self._last_control_time = now
-                self._last_heading_correction_deg = 0.0
-                return 0.0
-
-        if not is_straight:
-            self.get_logger().info(f'不是直行')
-            self._disable_heading_control()
-            self._last_heading_correction_deg = 0.0
-            return 0.0
-
-        # ---------- 等待 settle 后激活 ----------
-        if not self._heading_control_active:
-            if self._straight_start_time is None:
-                self._straight_start_time = now
-            settle = (now - self._straight_start_time).nanoseconds / 1e9
-            if settle < self._heading_settle_time: # 航向稳定时间
-                self._last_heading_correction_deg = 0.0
-                return 0.0
-            self._heading_reference = self._current_yaw
-            self._heading_control_active = True
-            self._straight_start_time = None
-            self._reset_heading_pid()
-            self._last_control_time = now
-            self._last_heading_correction_deg = 0.0
-            return 0.0
-
-        if self._last_control_time is None:
-            self._last_control_time = now
-            self._last_heading_correction_deg = 0.0
-            return 0.0
         # ---------- dt ----------
         dt = (now - self._last_control_time).nanoseconds / 1e9
         if dt <= 0.0:
@@ -859,14 +798,15 @@ class FrontSteeringNode(Node):
             return 0.0
         if dt > 0.3:
             dt = 0.3
-        # ---------- 误差 ----------
-        yaw_error_rad = self._normalize_angle(
-            self._current_yaw - self._heading_reference)
-        yaw_error_deg = math.degrees(yaw_error_rad)
-        if abs(yaw_error_deg) > self._max_yaw_error_deg:
-            self._mark_imu_fault()
-            self._last_heading_correction_deg = 0.0
-            return 0.0
+        #
+        # # ---------- 误差 ----------
+        # yaw_error_rad = self._normalize_angle(
+        #     self._current_yaw - self._heading_reference)
+        # yaw_error_deg = math.degrees(yaw_error_rad)
+        # if abs(yaw_error_deg) > self._max_yaw_error_deg:
+        #     self._mark_imu_fault()
+        #     self._last_heading_correction_deg = 0.0
+        #     return 0.0
 
         self._yaw_integral += yaw_error_deg * dt
         int_limit = self._heading_integral_limit_deg
@@ -888,6 +828,7 @@ class FrontSteeringNode(Node):
     # ==================遥控的回调函数  各个通道的数值回调更新 ================================================
     def _joy_state_callback(self, msg: JoyState):
         """遥控触发的各个通道的数值回调"""
+        now = self.get_clock().now()
         raw_channels = [
             msg.ch01, msg.ch02, msg.ch03, msg.ch04, msg.ch05,
             msg.ch06, msg.ch07, msg.ch08, msg.ch09, msg.ch10,
@@ -909,21 +850,42 @@ class FrontSteeringNode(Node):
                 self._button_preess_status = True
         linear_x = raw_channels[2]
 
-        # 判断是否进行转向操作，并且需要判断是否超时2秒，如果超时2秒，则进行航向保持，如果没有，则不启用航向保持
+        # ==================航向保持状态判定 =========================
+        if abs(angular_z) > 0.0:
+            self.is_straight = False  # 如果角速度大于0，那么肯定在转向，所以肯定不是直行状态
+        else:
+            if abs(linear_x) > 0.0:
+                self.is_straight = True
+            else:
+                self.is_straight = False
+
+        # 当执行状态标志为真时，启动定时器，定时2秒，超过2秒后，启动PID，如果没有超过2秒，执行标志变假，则计时清零
+        if self.is_straight:
+            settle = (now - self._straight_start_time).nanoseconds / 1e9
+            if settle < self._heading_settle_time:  # 航向稳定时间
+                self._last_heading_correction_deg = 0.0
+                self.get_logger().info(f'等待航向稳定中...')
+            else:
+                # 启动PID计算
+                self.get_logger().info(f'启动PID计算')
+                # 航向角滤波器，得到中指滤波和一阶低通滤波器之后的数据
+                self.get_logger().info(f'初始航向角:{self._current_yaw}')
+                # 计算PID补偿角度
+                # self._compute_heading_correction(self._current_yaw)
+
+        else:
+            if self._straight_start_time is None:
+                self._straight_start_time = now
 
 
         # 根据线速度和角速度以及车架计算前轮转向角
         delta  = self.cmd_vel_to_delta_(linear_x=linear_x,angular_z=angular_z)
         pulse,deg = self.delta_to_pulse(delta)
-
-        # self.get_logger().info(f'线速度={linear_x:.2F} 角速度={angular_z:.2F} 转向角={deg:.2F} 脉冲数={pulse}')
-
         self._current_target_pulses = pulse
         # 值改变发送一次标志位
         if self._pos_last_ != self._current_target_pulses and self._pos_change_trig == False:
             self._pos_change_trig = True
             self._pos_last_ = self._current_target_pulses
-
 
 
     # ==================twist转换成前轮转向角 ================================================
