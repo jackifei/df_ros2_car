@@ -685,13 +685,28 @@ class FrontSteeringNode(Node):
         # 航向角滤波器，得到中指滤波和一阶低通滤波器之后的数据
         yaw_filtered = self._filter_yaw(yaw)
         self._current_yaw = yaw_filtered
+        heading_correction_deg = 0.0
+        # 当执行状态标志为真时，启动定时器，定时2秒，超过2秒后，启动PID，如果没有超过2秒，执行标志变假，则计时清零
+        if self.is_straight:
+            settle = (now - self._straight_start_time).nanoseconds / 1e9
+            if settle < self._heading_settle_time:  # 航向稳定时间
+                self._last_heading_correction_deg = 0.0
+                self.get_logger().info(f'等待航向稳定中...')
+            else:
+                # 启动PID计算
+                self.get_logger().info(f'启动PID计算')
+                # 航向角滤波器，得到中指滤波和一阶低通滤波器之后的数据
+                self.get_logger().info(f'初始航向角:{self._current_yaw}')
+                # 计算PID补偿角度
+                heading_correction_deg = self._compute_heading_correction(yaw_filtered)
 
-        # 在不进行转向的时候，超时过2秒，未接收到转向指令，则进行直行测试
-        # 超时判定
+        else:
+            if self._straight_start_time is None:
+                self._straight_start_time = now
 
         # 在检测到
         # 航向保持 PID 修正（度）
-        heading_correction_deg = self._compute_heading_correction(yaw_filtered)
+        # heading_correction_deg = self._compute_heading_correction(yaw_filtered)
 
         base_deg = math.degrees(yaw_filtered)
         total_deg = self._steering_sign * (base_deg + heading_correction_deg)
@@ -843,10 +858,6 @@ class FrontSteeringNode(Node):
         else:
             angular_z = 0.0
             if not self._button_preess_status:
-                # 开始标定 启动航线标定时，需要转到航向标定，然后屏蔽转向机动作命令，然后一直向前前进，
-                # self._start_calibration()
-                # 航向修正标定（按钮触发 -> 保持航向 -> 自动保存归中补偿）
-                # self._finalize_calibration()
                 self._button_preess_status = True
         linear_x = raw_channels[2]
 
@@ -859,28 +870,11 @@ class FrontSteeringNode(Node):
             else:
                 self.is_straight = False
 
-        # 当执行状态标志为真时，启动定时器，定时2秒，超过2秒后，启动PID，如果没有超过2秒，执行标志变假，则计时清零
-        if self.is_straight:
-            settle = (now - self._straight_start_time).nanoseconds / 1e9
-            if settle < self._heading_settle_time:  # 航向稳定时间
-                self._last_heading_correction_deg = 0.0
-                self.get_logger().info(f'等待航向稳定中...')
-            else:
-                # 启动PID计算
-                self.get_logger().info(f'启动PID计算')
-                # 航向角滤波器，得到中指滤波和一阶低通滤波器之后的数据
-                self.get_logger().info(f'初始航向角:{self._current_yaw}')
-                # 计算PID补偿角度
-                # self._compute_heading_correction(self._current_yaw)
-
-        else:
-            if self._straight_start_time is None:
-                self._straight_start_time = now
-
-
         # 根据线速度和角速度以及车架计算前轮转向角
         delta  = self.cmd_vel_to_delta_(linear_x=linear_x,angular_z=angular_z)
         pulse,deg = self.delta_to_pulse(delta)
+        # PID补偿添加位置
+
         self._current_target_pulses = pulse
         # 值改变发送一次标志位
         if self._pos_last_ != self._current_target_pulses and self._pos_change_trig == False:
