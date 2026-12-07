@@ -56,7 +56,8 @@
     imu_topic: '/imu/data_raw'
     heading_control_enabled: true
     straight_steering_threshold: 0.03   # 直行航向判定阈值
-    heading_settle_time: 1.0  # 航向稳定时间
+
+    heading_settle_time: 0.5  # ---需要调整--航向稳定时间
 
     # ---- IMU 故障检测与恢复参数 ----
     imu_timeout: 0.5

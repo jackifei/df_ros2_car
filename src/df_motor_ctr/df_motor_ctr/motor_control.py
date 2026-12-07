@@ -266,6 +266,9 @@ class channel_MBRTU(Node):
         self.r_pos_rad = 0.0                  # 右轮累计机械角度(rad)
         self._last_l_counts = None
         self._last_r_counts = None
+        self._last_l_rpm_count = None
+        self._last_r_rpm_count = None
+
         self._last_logged_l_error = 0         # 用于只在错误状态变化时打印日志
         self._last_logged_r_error = 0
 
@@ -608,7 +611,43 @@ class channel_MBRTU(Node):
             if self._shutdown_requested:
                 break
             try:
+                # 操作处理方法
                 self._process_commands()
+                # 读取状态
+                l_resp = self.ser.read_holding_registers(
+                    address=0x001B, count=2, device_id=self.slave_id)
+                r_resp = self.ser.read_holding_registers(
+                    address=0x0010, count=2, device_id=self.slave_id)
+
+                l_resp_regs = l_resp.registers
+                r_resp_regs = r_resp.registers
+
+                l_rpm = self._words_to_s32(l_resp_regs[0], l_resp_regs[1])
+                r_rpm = self._words_to_s32(r_resp_regs[0], r_resp_regs[1])
+
+                # 累计机械角度（换向次数 -> 弧度），并做 32 位溢出解卷绕。
+                self.l_pos_counts = l_rpm
+                self.r_pos_counts = r_rpm
+
+                if self._last_l_counts is not None:
+                    self.l_pos_rad += self._commutation_delta_to_rad(
+                        l_rpm - self._last_l_counts)
+                if self._last_r_counts is not None:
+                    self.r_pos_rad += self._commutation_delta_to_rad(
+                        r_rpm - self._last_r_counts)
+                self._last_l_counts = l_rpm
+                self._last_r_counts = r_rpm
+
+                l_rpm_count = self._commutation_delta_to_turns(l_rpm)
+                r_rpm_count = self._commutation_delta_to_turns(r_rpm)
+
+                if self._last_l_rpm_count is None:
+                    self._last_l_rpm_count = l_rpm_count
+                if self._last_r_rpm_count is None:
+                    self._last_r_rpm_count = r_rpm_count
+                result_l_rpm = l_rpm_count - self._last_l_rpm_count
+                result_r_rpm = r_rpm_count - self._last_r_rpm_count
+                self.get_logger().info(f"左弧度:{self.l_pos_rad:.1f},右弧度:{self.r_pos_rad:.1f},左转数:{result_l_rpm:.1f},右转数:{result_r_rpm:.1f}")
                 # self._read_feedback()
                 # 状态日志更新部分，后期运行可删除
             except Exception as exc:  # noqa: BLE001
@@ -651,7 +690,7 @@ class channel_MBRTU(Node):
             if self._write_speed(self.target_l_rpm, self.target_r_rpm):
                 self._last_write_l_rpm = self.target_l_rpm
                 self._last_write_r_rpm = self.target_r_rpm
-                # self.get_logger().info(f"左轮速度：{self._last_write_l_rpm}右轮速度：{self._last_write_r_rpm}")
+                self.get_logger().info(f"左轮速度：{-self._last_write_l_rpm:.2f}右轮速度：{self._last_write_r_rpm:.2f}")
                 self._speed_dirty = False
 
     def _do_quick_stop(self):
@@ -681,57 +720,76 @@ class channel_MBRTU(Node):
         if self.ser is None:
             return
         try:
-            resp = self.ser.read_holding_registers(
-                address=REG_READ_BASE, count=REG_READ_COUNT,
-                device_id=self.slave_id)
-            if resp is None or resp.isError():
-                return
-            regs = resp.registers
-            if len(regs) < REG_READ_COUNT:
-                return
+            r_resp = self.ser.read_holding_registers(
+                address=0x0010, count=2, device_id=self.slave_id)
+            l_resp = self.ser.read_holding_registers(
+                address=0x001B, count=2, device_id=self.slave_id)
+            # 极对数
+            # pairs_L = self.ser.read_holding_registers(
+            #     address=0x005E, count=1, device_id=self.slave_id)
+            # pairs_R = self.ser.read_holding_registers(
+            #     address=0x0066, count=1, device_id=self.slave_id)
+            # 霍尔电角度
+            # hall_angle = self.ser.read_holding_registers(
+            #     address=0x005D, count=1, device_id=self.slave_id)
+            # 120度
+            r_resp_regs = r_resp.registers
+            l_resp_regs = l_resp.registers
+            # pairs_L_regs = pairs_L.registers
+            # pairs_R_regs = pairs_R.registers
+            # hall_angle_regs = hall_angle.registers
+
+            # print(f"右电机换向次数: {r_resp_regs}")
+            # print(f"左电机换向次数: {l_resp_regs}")
+            # print(f"右电机极对数: {pairs_R_regs}")
+            # print(f"左电机极对数: {pairs_L_regs}")
+            # print(f"霍尔电角度: {hall_angle_regs}°")
+            # 换算机械角度：机械角度(度) = 换向次数 * 60 / 极对数
+            # print(f"右电机机械角度: {r_resp_regs * 60 / pairs_R_regs:.2f}°")
+            # print(f"左电机机械角度: {l_resp_regs * 60 / pairs_L_regs:.2f}°")
 
             # 右电机
-            r_rpm = self._words_to_s32(regs[IDX_R_SPEED_H], regs[IDX_R_SPEED_L])
-            r_error = int(regs[IDX_R_ERROR])
-            r_counts = self._words_to_s32(regs[IDX_R_POS_H], regs[IDX_R_POS_L])
-            # self.get_logger().INFO(f"右电机: {r_rpm}{r_error}{r_counts}")
-            # 左电机
-            l_rpm = self._words_to_s32(regs[IDX_L_SPEED_H], regs[IDX_L_SPEED_L])
-            l_error = int(regs[IDX_L_ERROR])
-            l_counts = self._words_to_s32(regs[IDX_L_POS_H], regs[IDX_L_POS_L])
-            self.get_logger().INFO(f"左电机: {l_rpm}{l_error}{l_counts}--右电机: {r_rpm}{r_error}{r_counts}")
-
-            with self._lock:
-                self.r_rpm = float(r_rpm)
-                self.l_rpm = float(l_rpm)
-                self.r_error = r_error
-                self.l_error = l_error
-
-                # 累计机械角度（换向次数 -> 弧度），并做 32 位溢出解卷绕。
-                self.r_pos_counts = r_counts
-                self.l_pos_counts = l_counts
-                if self._last_r_counts is not None:
-                    self.r_pos_rad += self._commutation_delta_to_rad(
-                        r_counts - self._last_r_counts)
-                if self._last_l_counts is not None:
-                    self.l_pos_rad += self._commutation_delta_to_rad(
-                        l_counts - self._last_l_counts)
-                self._last_r_counts = r_counts
-                self._last_l_counts = l_counts
-
-                # 错误状态变化时打印日志，便于排查堵转/过流等问题（避免每周期刷屏）。
-                if r_error != 0 and r_error != self._last_logged_r_error:
-                    self.get_logger().warn(
-                        f"右电机错误: {ERROR_TEXT.get(r_error, r_error)}")
-                    self._last_logged_r_error = r_error
-                if l_error != 0 and l_error != self._last_logged_l_error:
-                    self.get_logger().warn(
-                        f"左电机错误: {ERROR_TEXT.get(l_error, l_error)}")
-                    self._last_logged_l_error = l_error
-                if r_error == 0:
-                    self._last_logged_r_error = 0
-                if l_error == 0:
-                    self._last_logged_l_error = 0
+            # r_rpm = self._words_to_s32(r_regs[0], r_regs[1])
+            # r_error = int(regs[IDX_R_ERROR])
+            # r_counts = self._words_to_s32(regs[IDX_R_POS_H], regs[IDX_R_POS_L])
+            # # self.get_logger().INFO(f"右电机: {r_rpm}{r_error}{r_counts}")
+            # # 左电机
+            # l_rpm = self._words_to_s32(regs[IDX_L_SPEED_H], regs[IDX_L_SPEED_L])
+            # l_error = int(regs[IDX_L_ERROR])
+            # l_counts = self._words_to_s32(regs[IDX_L_POS_H], regs[IDX_L_POS_L])
+            # self.get_logger().INFO(f"左电机: {l_rpm}{l_error}{l_counts}--右电机: {r_rpm}{r_error}{r_counts}")
+            #
+            # with self._lock:
+            #     self.r_rpm = float(r_rpm)
+            #     self.l_rpm = float(l_rpm)
+            #     self.r_error = r_error
+            #     self.l_error = l_error
+            #
+            #     # 累计机械角度（换向次数 -> 弧度），并做 32 位溢出解卷绕。
+            #     self.r_pos_counts = r_counts
+            #     self.l_pos_counts = l_counts
+            #     if self._last_r_counts is not None:
+            #         self.r_pos_rad += self._commutation_delta_to_rad(
+            #             r_counts - self._last_r_counts)
+            #     if self._last_l_counts is not None:
+            #         self.l_pos_rad += self._commutation_delta_to_rad(
+            #             l_counts - self._last_l_counts)
+            #     self._last_r_counts = r_counts
+            #     self._last_l_counts = l_counts
+            #
+            #     # 错误状态变化时打印日志，便于排查堵转/过流等问题（避免每周期刷屏）。
+            #     if r_error != 0 and r_error != self._last_logged_r_error:
+            #         self.get_logger().warn(
+            #             f"右电机错误: {ERROR_TEXT.get(r_error, r_error)}")
+            #         self._last_logged_r_error = r_error
+            #     if l_error != 0 and l_error != self._last_logged_l_error:
+            #         self.get_logger().warn(
+            #             f"左电机错误: {ERROR_TEXT.get(l_error, l_error)}")
+            #         self._last_logged_l_error = l_error
+            #     if r_error == 0:
+            #         self._last_logged_r_error = 0
+            #     if l_error == 0:
+            #         self._last_logged_l_error = 0
         except Exception as exc:  # noqa: BLE001
             self.get_logger().debug(f"读取反馈失败: {exc}")
 
@@ -742,6 +800,12 @@ class channel_MBRTU(Node):
         """
         return delta_counts * (math.pi / 3.0) / self.pole_pairs
 
+    def _commutation_delta_to_turns(self, delta_counts: int) -> float:
+        """换向次数增量 -> 电机机械圈数（有符号，正负表示方向）。"""
+        if self.pole_pairs <= 0:
+            raise ValueError("极对数必须大于 0")
+        # 每 1 圈 = 6 步换向 × 极对数
+        return delta_counts / (6.0 * self.pole_pairs)
     # =====================================================================
     # 节点销毁
     # =====================================================================

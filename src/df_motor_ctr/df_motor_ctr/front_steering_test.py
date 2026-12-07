@@ -265,6 +265,8 @@ class FrontSteeringNode(Node):
         self._yaw_lowpass_prev = None
 
         # ---- 航向修正标定状态 ----
+        self.motor_pid_plus = 0.0   # PID 航向修正补偿量
+
         self._calibrating = False
         self._calib_start_time = None
         self._calib_button_prev = False
@@ -581,7 +583,8 @@ class FrontSteeringNode(Node):
 
                     # 值改变写入新数据
                 if self._pos_change_trig and self.home_state == 'ready' and self._current_target_pulses is not None:
-                    self._set_position(self._current_target_pulses)
+                    target_plue = self._steering_sign * (self._current_target_pulses + self.motor_pid_plus)
+                    self._set_position(target_plue)
                     # self._pos_last_ = self._current_target_pulses
                     self._pos_change_trig = False
 
@@ -677,45 +680,49 @@ class FrontSteeringNode(Node):
         # self.get_logger().info(f'航{yaw:.2F},陀螺仪={gx:.2F}-{gy:.2F}-{gz:.2F},加速度={ax:.2F}-{ay:.2F}-{az:.2F}')
 
         # self._accept_valid_imu(now, yaw_filtered)
-        if self._current_yaw is not None:
-            delta = self._normalize_angle(yaw - self._current_yaw)
-            if abs(math.degrees(delta)) > self._yaw_jump_max_deg:
-                self._handle_invalid_imu(now)
-                return
         # 航向角滤波器，得到中指滤波和一阶低通滤波器之后的数据
         yaw_filtered = self._filter_yaw(yaw)
         self._current_yaw = yaw_filtered
         heading_correction_deg = 0.0
+
+        # 采集初始化角度
+
         # 当执行状态标志为真时，启动定时器，定时2秒，超过2秒后，启动PID，如果没有超过2秒，执行标志变假，则计时清零
         if self.is_straight:
             settle = (now - self._straight_start_time).nanoseconds / 1e9
+            # self.get_logger().info(f'直行等待时间：{settle}')
+
             if settle < self._heading_settle_time:  # 航向稳定时间
                 self._last_heading_correction_deg = 0.0
-                self.get_logger().info(f'等待航向稳定中...')
+                self._heading_reference = self._current_yaw
+                # self.get_logger().info(f'直行等待时间:{settle:.1f}，等待航向稳定中...')
+                self._last_control_time = now
+                self.motor_pid_plus = 0.0
+                # self.get_logger().info(f'等待航向稳定中...')
             else:
-                # 启动PID计算
-                self.get_logger().info(f'启动PID计算')
-                # 航向角滤波器，得到中指滤波和一阶低通滤波器之后的数据
-                self.get_logger().info(f'初始航向角:{self._current_yaw}')
-                # 计算PID补偿角度
-                heading_correction_deg = self._compute_heading_correction(yaw_filtered)
+                # 采样航向角度
+
+                # 启动PID计算 航向角滤波器，得到中指滤波和一阶低通滤波器之后的数据
+                heading_correction_deg = self._compute_heading_correction(self._current_yaw)
+                self.motor_pid_plus = heading_correction_deg * 300
+                self._pos_change_trig = True
+                # self.get_logger().info(f'锁定航向:{self._heading_reference:.2f},实时航向:{self._current_yaw:.2f},'
+                #                        f'电机位置:{self._current_target_pulses},PID:{self.motor_pid_plus}')
 
         else:
-            if self._straight_start_time is None:
-                self._straight_start_time = now
+            # self.get_logger().info(f'直行标志:{self.is_straight}')
+            self.motor_pid_plus = 0.0
+            self._straight_start_time = now
 
-        # 在检测到
         # 航向保持 PID 修正（度）
         # heading_correction_deg = self._compute_heading_correction(yaw_filtered)
-
-        base_deg = math.degrees(yaw_filtered)
-        total_deg = self._steering_sign * (base_deg + heading_correction_deg)
-        total_deg = max(-self._angle_limit_deg,
-                        min(self._angle_limit_deg, total_deg))
-
-        target_pulses = self.center_pos + int(round(total_deg * self._pulses_per_degree))
-        target_pulses = max(0, target_pulses)
-        self.get_logger().info(f'航向={self._current_yaw:.2F},PID={heading_correction_deg},参数={target_pulses}')
+        # total_deg =
+        # total_deg = max(-self._angle_limit_deg,
+        #                 min(self._angle_limit_deg, total_deg))
+        #
+        # target_pulses = self.center_pos + int(round(total_deg * self._pulses_per_degree))
+        # target_pulses = max(0, target_pulses)
+        # self.get_logger().info(f'航向={self._current_yaw:.2F},PID={heading_correction_deg},参数={target_pulses}')
         # self._accept_valid_imu(now, yaw_filtered)
 
     @staticmethod
@@ -803,41 +810,59 @@ class FrontSteeringNode(Node):
         self._yaw_integral = 0.0
 
     # ===================航向保持计算=======================
-    def _compute_heading_correction(self, steering_rad):
-        """计算直线航向保持修正量（度）。标定模式下强制保持锁定航向。"""
+    def _compute_heading_correction(self, current_yaw):
+        """计算直线航向保持修正量（度）。标定模式下强制保持锁定航向。
+        current_yaw 航向角度，不是弧度
+        """
         now = self.get_clock().now()
+        if self._last_control_time is None:
+            self._last_control_time = now
+            return 0.0
+
         # ---------- dt ----------
         dt = (now - self._last_control_time).nanoseconds / 1e9
         if dt <= 0.0:
             self._last_heading_correction_deg = 0.0
+            self._last_control_time = now
+            self._last_yaw_error = 0.0
             return 0.0
-        if dt > 0.3:
-            dt = 0.3
-        #
-        # # ---------- 误差 ----------
-        # yaw_error_rad = self._normalize_angle(
-        #     self._current_yaw - self._heading_reference)
-        # yaw_error_deg = math.degrees(yaw_error_rad)
-        # if abs(yaw_error_deg) > self._max_yaw_error_deg:
-        #     self._mark_imu_fault()
-        #     self._last_heading_correction_deg = 0.0
-        #     return 0.0
+        # 防止积分微分被异常放大
+        if dt > 0.2:
+            dt = 0.2
 
+        # 相对偏航误差，统一到 [-180°, 180°]。
+        yaw_error_rad = self._normalize_angle(current_yaw - self._heading_reference)
+        yaw_error_deg = math.degrees(yaw_error_rad)
+        # 偏航误差过大：直接关闭 PID，使用原始手柄转向角
+        if abs(yaw_error_deg) > self._max_yaw_error_deg:
+            self._mark_imu_fault()
+            self._last_heading_correction_deg = 0.0
+            return 0.0
+        # 积分项，并做抗饱和限幅。
         self._yaw_integral += yaw_error_deg * dt
         int_limit = self._heading_integral_limit_deg
         self._yaw_integral = max(-int_limit, min(int_limit, self._yaw_integral))
+        # 微分项：误差变化率，用于抑制振荡；kd=0 时该项为 0
         derivative = (yaw_error_deg - self._last_yaw_error) / dt
         self._last_yaw_error = yaw_error_deg
-
+        # 标准位置式 PID 输出，单位 °
         pid = (self._heading_kp * yaw_error_deg
                + self._heading_ki * self._yaw_integral
                + self._heading_kd * derivative)
+
         correction = self._heading_correction_sign * pid
         limit = self._heading_correction_limit_deg
+        # 负反馈：航向偏左（yaw 增大）时，需要输出右转修正（转向角减小）
+        # 如果实车方向相反，把参数 heading_correction_sign 改成 +1.0
         correction = max(-limit, min(limit, correction))
 
         self._last_control_time = now
         self._last_heading_correction_deg = correction
+        # 调试时可打开下面这行日志，观察 yaw / 误差 / 修正量。
+        # self.get_logger().info(
+        #     f'yaw={math.degrees(self._current_yaw):.2f}° '
+        #     f'error={yaw_error_deg:.2f}° correction={correction:.2f}°'
+        # )
         return correction
 
     # ==================遥控的回调函数  各个通道的数值回调更新 ================================================
@@ -865,7 +890,7 @@ class FrontSteeringNode(Node):
         if abs(angular_z) > 0.0:
             self.is_straight = False  # 如果角速度大于0，那么肯定在转向，所以肯定不是直行状态
         else:
-            if abs(linear_x) > 0.0:
+            if linear_x > 0.0:
                 self.is_straight = True
             else:
                 self.is_straight = False
