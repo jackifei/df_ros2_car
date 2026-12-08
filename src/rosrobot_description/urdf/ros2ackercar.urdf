@@ -1,0 +1,354 @@
+<?xml version="1.0"?>
+<robot name="rosrobot">
+
+  <!-- ============================================================ -->
+  <!-- LINK: base_link（底盘，box 替代原 base_link.STL）              -->
+  <!-- ============================================================ -->
+  <link name="base_footprint"/>
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0.2" rpy="0 0 0" />
+      <geometry>
+        <box size="0.95 0.6 0.2" />   <!-- ★ 长 宽 高 -->
+      </geometry>
+      <material name="material">
+        <color rgba="0.30 0.80 0.30 0.50"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.2" rpy="0 0 0" />
+      <geometry>
+        <box size="0.95 0.66 0.4" />   <!-- ★ 长 宽 高 -->
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />   <!-- 盒体质心在几何中心 -->
+      <mass value="20.0" />                <!-- ★ 底盘质量 -->
+      <!-- 按 m=20, x=0.5, y=0.4, z=0.15 计算 -->
+      <inertia ixx="1.93017" ixy="0" ixz="0"
+               iyy="2.70833" iyz="0"
+               izz="2.23017" />
+    </inertial>
+  </link>
+
+  <!-- ============================================================ -->
+  <!-- LINK: imu_visual_link（纯可视化，无 collision/inertial）       -->
+  <!-- ============================================================ -->
+  <link name="imu_visual_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.02 0.02 0.012" />
+      </geometry>
+      <material name="imu_color">
+        <color rgba="0.2 0.8 0.8 1.0"/>
+      </material>
+    </visual>
+  </link>
+
+  <!-- ============================================================ -->
+  <!-- LINK: lidar_Link2D         -->
+  <!-- ============================================================ -->
+  <link name="lidar_Link2D">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.04" length="0.04" />
+      </geometry>
+      <material name="lidar_material">
+        <color rgba="0.1 0.1 0.9 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.04" length="0.04" />
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.2" />
+      <inertia ixx="0.0001" ixy="0" ixz="0"
+               iyy="0.0001" iyz="0"
+               izz="0.0001" />
+    </inertial>
+  </link>
+
+  <!-- ============================================================ -->
+  <!-- LINK: lidar_Link3D               -->
+  <!-- ============================================================ -->
+  <link name="lidar_Link3D">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.08" length="0.05" />
+      </geometry>
+      <material name="lidar_material">
+        <color rgba="0.1 0.1 0.9 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.08" length="0.05" />
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.2" />
+      <inertia ixx="0.0001" ixy="0" ixz="0"
+               iyy="0.0001" iyz="0"
+               izz="0.0001" />
+    </inertial>
+  </link>
+  <!-- ============================================================ -->
+  <!-- LINK: cam_Link3D               -->
+  <!-- ============================================================ -->
+  <link name="cam_Link3D">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.05 0.25 0.05" />   <!-- ★ 长 宽 高 -->
+      </geometry>
+      <material name="lidar_material">
+        <color rgba="0.1 0.1 0.9 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.05 0.25 0.05" />   <!-- ★ 长 宽 高 -->
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.2" />
+      <inertia ixx="0.0001" ixy="0" ixz="0"
+               iyy="0.0001" iyz="0"
+               izz="0.0001" />
+    </inertial>
+  </link>
+
+  <!-- ============================================================ -->
+  <!-- LINK: 四个轮子（cylinder 替代原 STL）                          -->
+  <!--   圆柱轴默认沿 z，rpy 绕 x 转 90° 让轴沿 y（滚动方向）          -->
+  <!-- ============================================================ -->
+  <link name="lh_Link">   <!-- 左后 -->
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5707963 0 0" />
+      <geometry>
+        <cylinder radius="0.1275" length="0.05" />   <!-- ★ 半径 宽度 -->
+      </geometry>
+      <material name="wheel_material">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5707963 0 0" />
+      <geometry>
+        <cylinder radius="0.1275" length="0.05" />
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.30" />   <!-- ★ 轮子质量 -->
+      <!-- 圆柱轴 y：m=0.3, r=0.10, w=0.05 -->
+      <inertia ixx="0.00128172" ixy="0" ixz="0"
+                 iyy="0.00243844" iyz="0"
+                 izz="0.00128172" />
+    </inertial>
+  </link>
+
+  <link name="rh_Link">   <!-- 右后 -->
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5707963 0 0" />
+      <geometry>
+        <cylinder radius="0.1275" length="0.05" />
+      </geometry>
+      <material name="wheel_material">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5707963 0 0" />
+      <geometry>
+        <cylinder radius="0.1275" length="0.05" />
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.30" />
+      <inertia ixx="0.00128172" ixy="0" ixz="0"
+                 iyy="0.00243844" iyz="0"
+                 izz="0.00128172" />
+    </inertial>
+  </link>
+
+  <link name="lq_Link">   <!-- 左前（转向轮） -->
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5707963 0 0" />
+      <geometry>
+        <cylinder radius="0.1275" length="0.05" />
+      </geometry>
+      <material name="wheel_material">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5707963 0 0" />
+      <geometry>
+        <cylinder radius="0.1275" length="0.05" />
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.30" />
+      <inertia ixx="0.00128172" ixy="0" ixz="0"
+                 iyy="0.00243844" iyz="0"
+                 izz="0.00128172" />
+    </inertial>
+  </link>
+
+  <link name="rq_Link">   <!-- 右前（转向轮） -->
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5707963 0 0" />
+      <geometry>
+        <cylinder radius="0.1275" length="0.05" />
+      </geometry>
+      <material name="wheel_material">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5707963 0 0" />
+      <geometry>
+        <cylinder radius="0.1275" length="0.05" />
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.30" />
+      <inertia ixx="0.00128172" ixy="0" ixz="0"
+                 iyy="0.00243844" iyz="0"
+                 izz="0.00128172" />
+    </inertial>
+  </link>
+
+  <!-- ============================================================ -->
+  <!-- JOINT: 传感器固定关节                                         -->
+  <!-- ============================================================ -->
+  <joint name="base_footprint_joint" type="fixed">
+     <parent link="base_footprint"/>
+     <child link="base_link"/>
+     <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="lidar_Link3D_joint" type="fixed">
+    <parent link="base_link" />
+    <child  link="lidar_Link3D" />
+    <origin xyz="0 0 0.85" rpy="0 0 0" />   <!-- ★ 3D 16线激光雷达位置 -->
+  </joint>
+
+  <joint name="lidar_Link2D_joint" type="fixed">
+    <parent link="base_link" />
+    <child  link="lidar_Link2D" />
+    <origin xyz="0.475 0 0.3" rpy="0 0 0" />      <!-- ★ 2D单线激光雷达位置 -->
+  </joint>
+
+  <joint name="imu_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child  link="imu_visual_link" />
+    <origin xyz="0.475 0 0.2" rpy="0 0 0" />      <!-- ★ IMU 位置 -->
+  </joint>
+  <joint name="cam_Link3D_joint" type="fixed">
+    <parent link="base_link" />
+    <child  link="cam_Link3D" />
+    <origin xyz="0 0 0.6" rpy="0 0 0" />      <!-- ★ 相机 位置 -->
+  </joint>
+
+  <!-- ============================================================ -->
+  <!-- JOINT: 四个轮子                                               -->
+  <!--   origin xyz = 后轴x/前轴x, 左轮+y右轮-y, 轮子中心z            -->
+  <!-- ============================================================ -->
+  <!-- 左后：x = -轴距/2, y = +后轮距/2, z = 轮心高 -->
+  <joint name="lh_joint" type="continuous">
+    <parent link="base_link" />
+    <child  link="lh_Link" />
+    <origin xyz="-0.30  0.375  0.1275" rpy="0 0 0" />   <!-- ★ -->
+    <axis xyz="0 1 0" />
+    <limit effort="10" velocity="20" />
+  </joint>
+
+  <!-- 右后 -->
+  <joint name="rh_joint" type="continuous">
+    <parent link="base_link" />
+    <child  link="rh_Link" />
+    <origin xyz="-0.30 -0.375  0.1275" rpy="0 0 0" />   <!-- ★ -->
+    <axis xyz="0 -1 0" />
+    <limit effort="10" velocity="20" />
+  </joint>
+
+  <!-- 左前（转向） -->
+  <joint name="lq_joint" type="revolute">
+    <parent link="base_link" />
+    <child  link="lq_Link" />
+    <origin xyz=" 0.30  0.375  0.1275" rpy="0 0 0" />   <!-- ★ -->
+    <axis xyz="0 0 1" />
+    <limit lower="-0.75" upper="0.75" effort="10" velocity="5" />
+  </joint>
+
+  <!-- 右前（转向） -->
+  <joint name="rq_joint" type="revolute">
+    <parent link="base_link" />
+    <child  link="rq_Link" />
+    <origin xyz=" 0.30 -0.375  0.1275" rpy="0 0 0" />   <!-- ★ -->
+    <axis xyz="0 0 1" />
+    <limit lower="-0.75" upper="0.75" effort="10" velocity="5" />
+  </joint>
+
+  <!-- ============================================================ -->
+  <!-- ros2_control（原样保留，topic / 接口名未改）                   -->
+  <!-- ============================================================ -->
+  <ros2_control name="AckermannBase" type="system">
+    <hardware>
+      <plugin>ackermann_hardware_bridge::AckermannBridgeHardware</plugin>
+      <param name="rear_wheel_cmd_topic">/hardware/rear_wheel_cmd</param>
+      <param name="front_steering_cmd_topic">/hardware/front_steering_cmd</param>
+      <param name="joint_feedback_topic">/hardware/joint_feedback</param>
+    </hardware>
+
+    <joint name="lh_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="velocity"/>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="rh_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="velocity"/>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="lq_joint">
+      <command_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="rq_joint">
+      <command_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="position"/>
+    </joint>
+  </ros2_control>
+
+  <!-- ============================================================ -->
+  <!-- Gazebo 后轮摩擦（原样保留）                                    -->
+  <!-- ============================================================ -->
+  <gazebo reference="lh_Link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+  <gazebo reference="rh_Link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+
+</robot>

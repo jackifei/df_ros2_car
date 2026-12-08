@@ -75,3 +75,9 @@ URDF 限位 `lower="-0.7" upper="0.7"`（≈±40°），但 `ackermann_steering.
 ## 结论
 
 真正需要处理的是 **#1（状态接口不一致，会导致实车 ros2_control 起不来）**；#2 只在跑 Gazebo 仿真时才影响。
+
+
+
+<mesh filename="package://rosrobot_description/meshes/allcar.STL" />
+   <box size="0.95 0.66 0.85" />   <!-- ★ 长 宽 高 -->
+   <box size="0.95 0.66 0.85" />   <!-- ★ 与 visual 保持一致 -->

@@ -18,7 +18,7 @@ from launch.substitutions import PathJoinSubstitution
 def load_urdf(context) -> str:
 	"""从 rosrobot_description 包读取 URDF 文件，展开 $(find ...) 宏。"""
 	pkg_share = FindPackageShare('rosrobot_description').perform(context)
-	urdf_path = os.path.join(pkg_share, 'urdf', 'rosrobot.urdf')
+	urdf_path = os.path.join(pkg_share, 'urdf', 'ros2ackercar.urdf')
 
 	with open(urdf_path, 'r', encoding='utf-8') as f:
 		content = f.read()

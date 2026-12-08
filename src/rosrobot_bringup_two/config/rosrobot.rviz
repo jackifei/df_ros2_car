@@ -24,7 +24,7 @@ Visualization Manager:
     - Class: rviz_default_plugins/TF
       Name: TF
       Enabled: true
-      Marker Scale: 0.3
+      Marker Scale: 1
       Show Arrows: true
       Show Names: true
       Show Axes: true
