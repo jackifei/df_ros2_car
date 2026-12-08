@@ -1,25 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="9a9133e0-1172-4fee-ad77-a99bfcfbf683" name="更改" comment="">
-      <change afterPath="$PROJECT_DIR$/src/rosrobot_description/config/odom_display.rviz" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/rosrobot_description/launch/loadurdf.launch.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_bringup_two/config/odom_display.rviz" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_bringup_two/config/odom_display.rviz" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_description/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_description/CMakeLists.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_description/package.xml" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_description/package.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_description/urdf/bug记录.md" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_description/urdf/bug记录.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/launch/bringup.launch.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_top_control/launch/bringup.launch.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/launch/robot_control.launch.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_top_control/launch/robot_control.launch.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/launch/robot_control2.launch.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/launch/robot_test_loadurdf.launch.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/launch/robot_twist_mux.launch.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_top_control/launch/robot_twist_mux.launch.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/launch/server_bridge.launch.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_top_control/launch/server_bridge.launch.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/package.xml" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_top_control/package.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/rosrobot_top_control/rosrobot_top_control.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_top_control/rosrobot_top_control/rosrobot_top_control.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/setup.cfg" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_top_control/setup.cfg" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/setup.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_top_control/setup.py" afterDir="false" />
-    </list>
+    <list default="true" id="9a9133e0-1172-4fee-ad77-a99bfcfbf683" name="更改" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -163,7 +145,7 @@
       <workItem from="1796263870008" duration="9545000" />
       <workItem from="1796458993876" duration="969000" />
       <workItem from="1796527156608" duration="1842000" />
-      <workItem from="1796694315041" duration="19112000" />
+      <workItem from="1796694315041" duration="19522000" />
     </task>
     <servers />
   </component>
