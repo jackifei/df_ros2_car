@@ -11,7 +11,7 @@
     track_width: 0.74        # 轮距，左右前轮中心距离，单位 m
 
     # ===== 车辆几何 =====
-    wheel_diameter_m: 0.255   # 后轮直径（米）
+    wheel_diameter_m: 0.25   # 后轮直径（米）半径 0.125
     max_linear_velocity: 0.5  # 最高线速度（米/秒），低速车限速，超出会被限幅
 
     steering_angle_limit_deg: 45.0

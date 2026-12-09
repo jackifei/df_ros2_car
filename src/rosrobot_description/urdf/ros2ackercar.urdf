@@ -137,7 +137,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="1.5707963 0 0" />
       <geometry>
-        <cylinder radius="0.1275" length="0.05" />   <!-- ★ 半径 宽度 -->
+        <cylinder radius="0.125" length="0.05" />   <!-- ★ 半径 宽度 -->
       </geometry>
       <material name="wheel_material">
         <color rgba="0.1 0.1 0.1 1.0"/>
@@ -146,7 +146,7 @@
     <collision>
       <origin xyz="0 0 0" rpy="1.5707963 0 0" />
       <geometry>
-        <cylinder radius="0.1275" length="0.05" />
+        <cylinder radius="0.125" length="0.05" />
       </geometry>
     </collision>
     <inertial>
@@ -163,7 +163,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="1.5707963 0 0" />
       <geometry>
-        <cylinder radius="0.1275" length="0.05" />
+        <cylinder radius="0.125" length="0.05" />
       </geometry>
       <material name="wheel_material">
         <color rgba="0.1 0.1 0.1 1.0"/>
@@ -172,7 +172,7 @@
     <collision>
       <origin xyz="0 0 0" rpy="1.5707963 0 0" />
       <geometry>
-        <cylinder radius="0.1275" length="0.05" />
+        <cylinder radius="0.125" length="0.05" />
       </geometry>
     </collision>
     <inertial>
@@ -188,7 +188,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="1.5707963 0 0" />
       <geometry>
-        <cylinder radius="0.1275" length="0.05" />
+        <cylinder radius="0.125" length="0.05" />
       </geometry>
       <material name="wheel_material">
         <color rgba="0.1 0.1 0.1 1.0"/>
@@ -197,7 +197,7 @@
     <collision>
       <origin xyz="0 0 0" rpy="1.5707963 0 0" />
       <geometry>
-        <cylinder radius="0.1275" length="0.05" />
+        <cylinder radius="0.125" length="0.05" />
       </geometry>
     </collision>
     <inertial>
@@ -213,7 +213,7 @@
     <visual>
       <origin xyz="0 0 0" rpy="1.5707963 0 0" />
       <geometry>
-        <cylinder radius="0.1275" length="0.05" />
+        <cylinder radius="0.125" length="0.05" />
       </geometry>
       <material name="wheel_material">
         <color rgba="0.1 0.1 0.1 1.0"/>
@@ -222,7 +222,7 @@
     <collision>
       <origin xyz="0 0 0" rpy="1.5707963 0 0" />
       <geometry>
-        <cylinder radius="0.1275" length="0.05" />
+        <cylinder radius="0.125" length="0.05" />
       </geometry>
     </collision>
     <inertial>
@@ -274,7 +274,7 @@
   <joint name="lh_joint" type="continuous">
     <parent link="base_link" />
     <child  link="lh_Link" />
-    <origin xyz="-0.30  0.375  0.1275" rpy="0 0 0" />   <!-- ★ -->
+    <origin xyz="-0.30  0.375  0.125" rpy="0 0 0" />   <!-- ★ -->
     <axis xyz="0 1 0" />
     <limit effort="10" velocity="20" />
   </joint>
@@ -283,7 +283,7 @@
   <joint name="rh_joint" type="continuous">
     <parent link="base_link" />
     <child  link="rh_Link" />
-    <origin xyz="-0.30 -0.375  0.1275" rpy="0 0 0" />   <!-- ★ -->
+    <origin xyz="-0.30 -0.375  0.125" rpy="0 0 0" />   <!-- ★ -->
     <axis xyz="0 -1 0" />
     <limit effort="10" velocity="20" />
   </joint>
@@ -292,7 +292,7 @@
   <joint name="lq_joint" type="revolute">
     <parent link="base_link" />
     <child  link="lq_Link" />
-    <origin xyz=" 0.30  0.375  0.1275" rpy="0 0 0" />   <!-- ★ -->
+    <origin xyz=" 0.30  0.375  0.125" rpy="0 0 0" />   <!-- ★ -->
     <axis xyz="0 0 1" />
     <limit lower="-0.75" upper="0.75" effort="10" velocity="5" />
   </joint>
@@ -301,7 +301,7 @@
   <joint name="rq_joint" type="revolute">
     <parent link="base_link" />
     <child  link="rq_Link" />
-    <origin xyz=" 0.30 -0.375  0.1275" rpy="0 0 0" />   <!-- ★ -->
+    <origin xyz=" 0.30 -0.375  0.125" rpy="0 0 0" />   <!-- ★ -->
     <axis xyz="0 0 1" />
     <limit lower="-0.75" upper="0.75" effort="10" velocity="5" />
   </joint>
@@ -309,9 +309,9 @@
   <!-- ============================================================ -->
   <!-- ros2_control（原样保留，topic / 接口名未改）                   -->
   <!-- ============================================================ -->
-  <ros2_control name="AckermannBase" type="system">
+  <ros2_control name="Ackerman_Bridge_node" type="system">
     <hardware>
-      <plugin>ackermann_hardware_bridge::AckermannBridgeHardware</plugin>
+      <plugin>ackermann_hardware_bridge/AckermannBridgeHardware</plugin>
       <param name="rear_wheel_cmd_topic">/hardware/rear_wheel_cmd</param>
       <param name="front_steering_cmd_topic">/hardware/front_steering_cmd</param>
       <param name="joint_feedback_topic">/hardware/joint_feedback</param>

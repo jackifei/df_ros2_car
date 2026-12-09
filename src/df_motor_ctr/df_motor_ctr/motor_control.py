@@ -196,35 +196,35 @@ class channel_MBRTU(Node):
         if self.pole_pairs <= 0:
             raise ValueError("pole_pairs 必须大于 0")
 
-        # # ---------- 订阅：后轮速度指令 ----------
-        # # 消息格式 Float64MultiArray，data = [右轮, 左轮]，单位由 input_unit 决定。
-        # self.sub_rear = self.create_subscription(
-        #     Float64MultiArray,
-        #     "/hardware/rear_wheel_cmd",
-        #     self.rear_wheel_callback,
-        #     10,
-        # )
-        #
-        # # ---------- 订阅：前轮转向反馈（JointState）----------
-        # # 用于把前轮转向角合并进后轮发布的 JointState 中，方便里程计/控制器使用。
-        # self.sub_steer = self.create_subscription(
-        #     JointState,
-        #     "/hardware/steer_feedback",
-        #     self.steer_feedback_callback,
-        #     10,
-        # )
+        # ---------- 订阅：后轮速度指令 ----------
+        # 消息格式 Float64MultiArray，data = [右轮, 左轮]，单位由 input_unit 决定。
+        self.sub_rear = self.create_subscription(
+            Float64MultiArray,
+            "/hardware/rear_wheel_cmd",
+            self.rear_wheel_callback,
+            10,
+        )
 
-        # ---------- 订阅：急停 / 复位（Bool，True 触发一次）----------
-        # 远端可通过这两个话题触发急停/复位，也可以直接调用方法。
-        # self.sub_estop = self.create_subscription(
-        #     Bool, "~/emergency_stop", self.emergency_stop_callback, 10)
-        # self.sub_reset = self.create_subscription(
-        #     Bool, "~/reset", self.reset_callback, 10)
+        # ---------- 订阅：前轮转向反馈（JointState）----------
+        # 用于把前轮转向角合并进后轮发布的 JointState 中，方便里程计/控制器使用。
+        self.sub_steer = self.create_subscription(
+            JointState,
+            "/hardware/steer_feedback",
+            self.steer_feedback_callback,
+            10,
+        )
 
-        # ---------- 发布：合并后的关节反馈 ----------
-        # name 顺序：[左后, 左前, 右后, 右前]，与 front_steering 节点保持一致。
-        # self.joint_feedback_pub = self.create_publisher(
-        #     JointState, "/hardware/joint_feedback", 10)
+        ---------- 订阅：急停 / 复位（Bool，True 触发一次）----------
+        远端可通过这两个话题触发急停/复位，也可以直接调用方法。
+        self.sub_estop = self.create_subscription(
+            Bool, "~/emergency_stop", self.emergency_stop_callback, 10)
+        self.sub_reset = self.create_subscription(
+            Bool, "~/reset", self.reset_callback, 10)
+
+        ---------- 发布：合并后的关节反馈 ----------
+        name 顺序：[左后, 左前, 右后, 右前]，与 front_steering 节点保持一致。
+        self.joint_feedback_pub = self.create_publisher(
+            JointState, "/hardware/joint_feedback", 10)
 
 
         # 手柄没有急停，轻推左摇杆，即可从NAV导航中抢车，摇杆默认回中速度为0，即可停车
@@ -611,7 +611,7 @@ class channel_MBRTU(Node):
             if self._shutdown_requested:
                 break
             try:
-                # 操作处理方法
+                # 操作处理方法··
                 self._process_commands()
                 # 读取状态
                 l_resp = self.ser.read_holding_registers(
@@ -628,6 +628,7 @@ class channel_MBRTU(Node):
                 # 累计机械角度（换向次数 -> 弧度），并做 32 位溢出解卷绕。
                 self.l_pos_counts = l_rpm
                 self.r_pos_counts = r_rpm
+                self.get_logger().info(f"机械角度L:{self.l_pos_counts},R:{self.r_pos_counts}")
 
                 if self._last_l_counts is not None:
                     self.l_pos_rad += self._commutation_delta_to_rad(

@@ -2,8 +2,14 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="9a9133e0-1172-4fee-ad77-a99bfcfbf683" name="更改" comment="">
+      <change afterPath="$PROJECT_DIR$/src/ackermann_hardware_bridge/ros2control_全景架构.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/config/odom_display.rviz" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_top_control/config/odom_display.rviz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ackermann_hardware_bridge/总结.md" beforeDir="false" afterPath="$PROJECT_DIR$/src/ackermann_hardware_bridge/总结.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/df_motor_ctr/config/front_steering.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/src/df_motor_ctr/config/front_steering.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/df_motor_ctr/config/motor_control.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/src/df_motor_ctr/config/motor_control.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/df_motor_ctr/df_motor_ctr/front_steering_test.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/df_motor_ctr/df_motor_ctr/front_steering_test.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/df_motor_ctr/df_motor_ctr/motor_control.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/df_motor_ctr/df_motor_ctr/motor_control.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/rosrobot_description/urdf/ros2ackercar.urdf" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_description/urdf/ros2ackercar.urdf" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/launch/run_control_all.launch.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_top_control/launch/run_control_all.launch.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -150,7 +156,7 @@
       <workItem from="1796458993876" duration="969000" />
       <workItem from="1796527156608" duration="1842000" />
       <workItem from="1796694315041" duration="19522000" />
-      <workItem from="1796795169954" duration="1468000" />
+      <workItem from="1796795169954" duration="11193000" />
     </task>
     <servers />
   </component>

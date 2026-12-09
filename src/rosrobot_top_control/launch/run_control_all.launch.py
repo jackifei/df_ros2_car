@@ -34,6 +34,7 @@ def generate_launch_description():
 	def joy_launch_setup(context):
 		robot_desc = load_urdf(context)
 		nodes = []
+
 		# ============================================================
 		# 1. robot_state_publisher —— URDF + /joint_states → TF
 		#    发布 base_link → 各连杆 的 TF 关系 robot_state_publisher是ros2自带节点包
@@ -70,12 +71,8 @@ def generate_launch_description():
 			)
 		)
 
-		# 启动阿克曼控制器硬件桥接包
-
-
-
 		# ============================================================
-		# 5. 启动控制管理器 controller_manager —— ros2_control 核心节点
+		# 3. 启动控制管理器 controller_manager —— ros2_control 核心节点
 		# ============================================================
 		controller_yaml_default = PathJoinSubstitution([
 			FindPackageShare('rosrobot_odom'),
@@ -83,7 +80,7 @@ def generate_launch_description():
 			'ackermann_steering.yaml',
 		])
 		controller_yaml = LaunchConfiguration('controller_yaml', default=controller_yaml_default)
-		# 5.1 启动控制管理器 controller_manager —— ros2_control 核心节点
+		# ros2_control 核心节点
 		nodes.append(Node(
 			package='controller_manager',
 			executable='ros2_control_node',
@@ -99,7 +96,7 @@ def generate_launch_description():
 			],
 		))
 
-		# 5.2. 关节状态广播起，发布关节状态。joint_state_broadcaster 的 spawner
+		# 关节状态广播起，发布关节状态。joint_state_broadcaster 的 spawner
 		nodes.append(Node(
 			package='controller_manager',
 			executable='spawner',
@@ -111,8 +108,8 @@ def generate_launch_description():
 			output='screen',
 		))
 
-		# 5.3. ackermann_steering_controller 的 spawner
-		# 阿克曼转向控制器的生成器
+		# ackermann_steering_controller 的 spawner
+		# 阿克曼转向控制器的生成器，用来使用阿克曼桥接接口，将指令等转成其他话题
 		nodes.append(Node(
 			package='controller_manager',
 			executable='spawner',
@@ -126,6 +123,7 @@ def generate_launch_description():
 			],
 			output='screen',
 		))
+
 
 		# ============================================================
 		# 6. EKF 定位融合 —— rosrobot_localization 的 ekf_node
@@ -155,14 +153,14 @@ def generate_launch_description():
 		# ============================================================
 		# 7. 启动twist选择分配器，并且启动手柄节点，
 		# ============================================================
-		existing_launch_path = os.path.join(
-			FindPackageShare(package='rosrobot_top_control').find('rosrobot_top_control'),
-			'launch',
-			'robot_twist_mux.launch.py'
-		)
-		include_twist_mux = IncludeLaunchDescription(PythonLaunchDescriptionSource(existing_launch_path))
-
-		nodes.append(include_twist_mux)
+		# existing_launch_path = os.path.join(
+		# 	FindPackageShare(package='rosrobot_top_control').find('rosrobot_top_control'),
+		# 	'launch',
+		# 	'robot_twist_mux.launch.py'
+		# )
+		# include_twist_mux = IncludeLaunchDescription(PythonLaunchDescriptionSource(existing_launch_path))
+		#
+		# nodes.append(include_twist_mux)
 
 		# ============================================================
 		# 10. RViz2 —— 可视化

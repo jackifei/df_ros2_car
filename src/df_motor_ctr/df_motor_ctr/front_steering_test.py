@@ -285,15 +285,15 @@ class FrontSteeringNode(Node):
 
         # =====================话题=============================================
         # ---- 订阅，订阅的阿克曼控制器发下的前轮转向角度话题 50HZ ----
-        # self._steer_sub = self.create_subscription(
-        #     Float64MultiArray,
-        #     '/hardware/front_steering_cmd',
-        #     self._dir_callback,
-        #     10,
-        # )
+        self._steer_sub = self.create_subscription(
+            Float64MultiArray,
+            '/hardware/front_steering_cmd',
+            self._dir_callback,
+            10,
+        )
         # ---- 发布关节状态到阿克曼控制器反馈节点 通过阿克曼控制器下发的转向角度话题转发 50HZ----
-        # self.steer_feedback_pub = self.create_publisher(
-        #     JointState, '/hardware/steer_feedback', 10)
+        self.steer_feedback_pub = self.create_publisher(
+            JointState, '/hardware/steer_feedback', 10)
 
         # =====================手柄节点=============================================
         # 订阅手柄的桥接节点，50HZ频率，不再使用事件触发····
