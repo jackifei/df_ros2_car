@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="9a9133e0-1172-4fee-ad77-a99bfcfbf683" name="更改" comment="" />
+    <list default="true" id="9a9133e0-1172-4fee-ad77-a99bfcfbf683" name="更改" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/config/odom_display.rviz" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_top_control/config/odom_display.rviz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/launch/run_control_all.launch.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_top_control/launch/run_control_all.launch.py" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -38,22 +42,22 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "Python.twist_steer_.executor": "Run",
-    "Python.测试程序.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "RosCarJazzy24DF",
-    "last_opened_file_path": "/home/dengfei/dfros/df_ros2_car/src/rosrobot_description/launch",
-    "nodejs_package_manager_path": "npm",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Python.twist_steer_.executor&quot;: &quot;Run&quot;,
+    &quot;Python.测试程序.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;RosCarJazzy24DF&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/home/dengfei/dfros/df_ros2_car/src/rosrobot_description/launch&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/src/rosrobot_description/launch" />
@@ -146,6 +150,7 @@
       <workItem from="1796458993876" duration="969000" />
       <workItem from="1796527156608" duration="1842000" />
       <workItem from="1796694315041" duration="19522000" />
+      <workItem from="1796795169954" duration="1468000" />
     </task>
     <servers />
   </component>

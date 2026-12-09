@@ -52,49 +52,28 @@ def generate_launch_description():
 		))
 
 		# ============================================================
-		# 2. 启动IMU
+		# 2. 启动电机启动launch文件
+		# 包含 手柄节点，手柄桥接程序，后轮驱动，前轮转向驱动，IMU驱动，IMU滤波器
 		# ============================================================
-		nodes.append(Node(
-			package='imu_ros2_device',
-			executable='ybimu_driver',
-			name='ybimu_driver',
-			output='screen',
-			# parameters=[config_path_imu]
-		))
-		# ============================================================
-		# 3. lidar 启动雷达扫描 —— 可视化
-		# ============================================================
-		lidar_config_path = os.path.join(
-			get_package_share_directory('lidar_pkg'),
-			'config',
-			'lidar_params.yaml'
+		nodes.append(
+			IncludeLaunchDescription(
+				PythonLaunchDescriptionSource([
+					PathJoinSubstitution([
+						FindPackageShare('df_motor_ctr'),  # ← 改成包名
+						'launch',
+						'front_steering_test.launch.py'  # ← 改成文件名
+					])
+				]),
+				launch_arguments={
+					'use_sim_time': 'false',
+				}.items(),
+			)
 		)
-		nodes.append(Node(
-			package='lidar_pkg',
-			executable='lidar_node',
-			name='lidar_node',
-			output='screen',
-			parameters=[lidar_config_path]
-		))
-		# ============================================================
-		# 4. 添加Z轴180度旋转的静态坐标变换,我的雷达是反装的
-		# ============================================================
-		nodes.append(Node(
-			package='tf2_ros',
-			executable='static_transform_publisher',
-			name='lidar_z_rotation',
-			output='screen',
-			arguments=[
-				'--x', '0',
-				'--y', '0',
-				'--z', '0',
-				'--roll', '0',
-				'--pitch', '0',
-				'--yaw', '-0.09',  # 绕Z轴旋转180度
-				'--frame-id', 'lidar_Link',  # 要旋转的link名称id
-				'--child-frame-id', 'lidar_Link_sub'  # 变换后的id，然后雷达的发布节点需要绑定此sub节点
-			]
-		))
+
+		# 启动阿克曼控制器硬件桥接包
+
+
+
 		# ============================================================
 		# 5. 启动控制管理器 controller_manager —— ros2_control 核心节点
 		# ============================================================
@@ -173,7 +152,6 @@ def generate_launch_description():
 			],
 		))
 
-
 		# ============================================================
 		# 7. 启动twist选择分配器，并且启动手柄节点，
 		# ============================================================
@@ -186,43 +164,11 @@ def generate_launch_description():
 
 		nodes.append(include_twist_mux)
 
-
-		# ============================================================
-		# 8. 启动电机驱动计算节点
-		# ============================================================
-		print(f"启动后轮电机驱动")
-		config_path_motor = os.path.join(
-			get_package_share_directory('df_motor_ctr'),
-			'config',
-			'joy_config.yaml'
-		)
-		nodes.append(Node(
-			package='df_motor_ctr',
-			executable='motor_ctr',
-			output='screen',
-			parameters=[config_path_motor]
-		))
-		# ============================================================
-		# 9. 启动前轮转向驱动
-		# ============================================================
-		print(f"启动前轮转向驱动")
-		config_path_dir = os.path.join(
-			get_package_share_directory('df_motor_ctr'),
-			'config',
-			'wheel_dir_pwm.yaml'
-		)
-		nodes.append(Node(
-			package='df_motor_ctr',
-			executable='wheel_dir',
-			output='screen',
-			parameters=[config_path_dir]
-		))
-
 		# ============================================================
 		# 10. RViz2 —— 可视化
 		#    使用 odom_display.rviz 配置：
-		#      Fixed Frame: odom（里程计坐标系固定，小车在其中移动）
-		#      显示: Grid + TF + RobotModel + Odometry（绿色轨迹线）
+		#    Fixed Frame: odom（里程计坐标系固定，小车在其中移动）
+		#    显示: Grid + TF + RobotModel + Odometry（绿色轨迹线）
 		# ============================================================
 		print(f"启动Rviz2可视化")
 		rviz_config = PathJoinSubstitution([
@@ -242,6 +188,40 @@ def generate_launch_description():
 			}],
 		))
 
+		# ============================================================
+		# 3. lidar 启动雷达扫描 —— 可视化
+		# ============================================================
+		# lidar_config_path = os.path.join(
+		# 	get_package_share_directory('lidar_pkg'),
+		# 	'config',
+		# 	'lidar_params.yaml'
+		# )
+		# nodes.append(Node(
+		# 	package='lidar_pkg',
+		# 	executable='lidar_node',
+		# 	name='lidar_node',
+		# 	output='screen',
+		# 	parameters=[lidar_config_path]
+		# ))
+		# ============================================================
+		# 4. 添加Z轴180度旋转的静态坐标变换,我的雷达是反装的
+		# ============================================================
+		# nodes.append(Node(
+		# 	package='tf2_ros',
+		# 	executable='static_transform_publisher',
+		# 	name='lidar_z_rotation',
+		# 	output='screen',
+		# 	arguments=[
+		# 		'--x', '0',
+		# 		'--y', '0',
+		# 		'--z', '0',
+		# 		'--roll', '0',
+		# 		'--pitch', '0',
+		# 		'--yaw', '-0.09',  # 绕Z轴旋转180度
+		# 		'--frame-id', 'lidar_Link',  # 要旋转的link名称id
+		# 		'--child-frame-id', 'lidar_Link_sub'  # 变换后的id，然后雷达的发布节点需要绑定此sub节点
+		# 	]
+		# ))
 		# ============================================================
 		# 11. launch 启动  服务器桥接， 9090端口
 		# ============================================================
