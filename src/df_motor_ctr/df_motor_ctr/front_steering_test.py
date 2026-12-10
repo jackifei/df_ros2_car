@@ -301,7 +301,7 @@ class FrontSteeringNode(Node):
            JoyState, '/joy_state', self._joy_state_callback, 10)
 
         # # ---- 标定完成检测定时器（20Hz） ----
-        # self._calib_timer = self.create_timer(0.05, self._calibration_tick)
+        # self._calib_timer = self.create_timer(0.02, self._calibration_tick)
 
         # ---- 打开串口并启动 ----
         self.get_logger().info(f'前轮转向节点初始化，归中补偿 center_pos={self.center_pos}')
@@ -626,30 +626,14 @@ class FrontSteeringNode(Node):
         if not msg.data:
             return
         base_rad = (msg.data[0] + msg.data[1]) / 2.0
-        self._cmd_angle_rad = base_rad
-
+        self.get_logger().info(f'{msg.data[0]}-{msg.data[1]}-平均{base_rad}')
         # 航向保持 PID 修正（度）
-        heading_correction_deg = self._compute_heading_correction(base_rad)
+        # heading_correction_deg = self._compute_heading_correction(base_rad)
 
-        base_deg = math.degrees(base_rad)
-        total_deg = self._steering_sign * (base_deg + heading_correction_deg)
-        total_deg = max(-self._angle_limit_deg,
-                        min(self._angle_limit_deg, total_deg))
+        self._publish_feedback(self.base_rad)
 
-        target_pulses = self.center_pos + int(round(total_deg * self._pulses_per_degree))
-        target_pulses = max(0, target_pulses)
-
-        # 只更新目标位置并置脏标志，真正的串口写入由通讯线程统一执行
-
-        self._current_target_pulses = target_pulses
-        # 值改变发送一次标志位
-        if self._pos_last_ != self._current_target_pulses and self._pos_change_trig == False:
-            self._pos_change_trig = True
-        """发布实测前轮转向角"""
-        self._publish_feedback(self._real_steering_rad, self._real_steering_deg)
-
-    def _publish_feedback(self, steer_rad, steer_deg):
-        """发布关节反馈与实时转向角。"""
+    def _publish_feedback(self, steer_rad):
+        """根据专项指令，将关节状态发布，给后轮驱动节点，然后通过后轮驱动节点将数据再发布成关节状态。"""
         msg = JointState()
         msg.header.stamp = self.get_clock().now().to_msg()
         msg.name = ['lh_joint', 'lq_joint', 'rh_joint', 'rq_joint']

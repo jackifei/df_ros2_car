@@ -64,6 +64,7 @@ def generate_launch_description():
             output='screen',
             parameters=[bridge_config],
         ),
+
         Node(
             package='df_motor_ctr',
             executable='motor_ctr',

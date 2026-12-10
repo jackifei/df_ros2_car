@@ -196,17 +196,17 @@ class channel_MBRTU(Node):
         if self.pole_pairs <= 0:
             raise ValueError("pole_pairs 必须大于 0")
 
-        # ---------- 订阅：后轮速度指令 ----------
+        # ---------- 订阅：阿克曼控制器下发 后轮速度指令 ----------
         # 消息格式 Float64MultiArray，data = [右轮, 左轮]，单位由 input_unit 决定。
-        self.sub_rear = self.create_subscription(
-            Float64MultiArray,
-            "/hardware/rear_wheel_cmd",
-            self.rear_wheel_callback,
-            10,
-        )
+        # self.sub_rear = self.create_subscription(
+        #     Float64MultiArray,
+        #     "/hardware/rear_wheel_cmd",
+        #     self.rear_wheel_callback,
+        #     10,
+        # )
 
         # ---------- 订阅：前轮转向反馈（JointState）----------
-        # 用于把前轮转向角合并进后轮发布的 JointState 中，方便里程计/控制器使用。
+        # 该话题中已经存在了前轮转向角，把后轮驱动合并进后轮发布的 JointState 中，方便里程计/控制器使用。
         self.sub_steer = self.create_subscription(
             JointState,
             "/hardware/steer_feedback",
@@ -214,17 +214,14 @@ class channel_MBRTU(Node):
             10,
         )
 
-        ---------- 订阅：急停 / 复位（Bool，True 触发一次）----------
-        远端可通过这两个话题触发急停/复位，也可以直接调用方法。
-        self.sub_estop = self.create_subscription(
-            Bool, "~/emergency_stop", self.emergency_stop_callback, 10)
-        self.sub_reset = self.create_subscription(
-            Bool, "~/reset", self.reset_callback, 10)
-
-        ---------- 发布：合并后的关节反馈 ----------
-        name 顺序：[左后, 左前, 右后, 右前]，与 front_steering 节点保持一致。
+        # ---------- 发布：给阿克曼控制器，合并后的关节反馈 ----------
+        # name 顺序：[左后, 左前, 右后, 右前]，与 front_steering 节点保持一致。
         self.joint_feedback_pub = self.create_publisher(
             JointState, "/hardware/joint_feedback", 10)
+
+        # 后轮的累计例程
+        self.result_l_rpm = 0.0
+        self.result_r_rpm = 0.0
 
 
         # 手柄没有急停，轻推左摇杆，即可从NAV导航中抢车，摇杆默认回中速度为0，即可停车
@@ -588,17 +585,21 @@ class channel_MBRTU(Node):
             # 反馈转速 -> 角速度(rad/s)，并应用方向校正使其与物理方向一致。
             v_l = self.rpm_to_rad_per_sec(self.l_rpm) * self.left_dir_sign
             v_r = self.rpm_to_rad_per_sec(self.r_rpm) * self.right_dir_sign
-            pos_l = self.l_pos_rad
-            pos_r = self.r_pos_rad
-            steer = self.steer_angle
+
+            steer = self.steer_angle  # 前轮转向角
+
+        rad_result_l = self.result_l_rpm * math.pi * 2
+        rad_result_r = self.result_r_rpm * math.pi * 2
 
         joint = JointState()
         joint.header.stamp = self.get_clock().now().to_msg()
         joint.name = ["lh_joint", "lq_joint", "rh_joint", "rq_joint"]
+
         # position: [左后角度, 左前转向角, 右后角度, 右前转向角]
-        joint.position = [pos_l, steer, pos_r, steer]
+        joint.position = [rad_result_l, steer, rad_result_r, steer]
         # velocity: [左后轮角速度, 左前轮0, 右后轮角速度, 右前轮0]
         joint.velocity = [v_l, 0.0, v_r, 0.0]
+
         self.joint_feedback_pub.publish(joint)
 
     # 通信线程
@@ -628,7 +629,7 @@ class channel_MBRTU(Node):
                 # 累计机械角度（换向次数 -> 弧度），并做 32 位溢出解卷绕。
                 self.l_pos_counts = l_rpm
                 self.r_pos_counts = r_rpm
-                self.get_logger().info(f"机械角度L:{self.l_pos_counts},R:{self.r_pos_counts}")
+                # self.get_logger().info(f"机械角度L:{self.l_pos_counts},R:{self.r_pos_counts}")
 
                 if self._last_l_counts is not None:
                     self.l_pos_rad += self._commutation_delta_to_rad(
@@ -646,9 +647,9 @@ class channel_MBRTU(Node):
                     self._last_l_rpm_count = l_rpm_count
                 if self._last_r_rpm_count is None:
                     self._last_r_rpm_count = r_rpm_count
-                result_l_rpm = l_rpm_count - self._last_l_rpm_count
-                result_r_rpm = r_rpm_count - self._last_r_rpm_count
-                self.get_logger().info(f"左弧度:{self.l_pos_rad:.1f},右弧度:{self.r_pos_rad:.1f},左转数:{result_l_rpm:.1f},右转数:{result_r_rpm:.1f}")
+                self.result_l_rpm = l_rpm_count - self._last_l_rpm_count
+                self.result_r_rpm = r_rpm_count - self._last_r_rpm_count
+                self.get_logger().info(f"左弧度:{self.l_pos_rad:.2f},右弧度:{self.r_pos_rad:.2f},左转数:{self.result_l_rpm:.2f},右转数:{self.result_r_rpm:.2f}")
                 # self._read_feedback()
                 # 状态日志更新部分，后期运行可删除
             except Exception as exc:  # noqa: BLE001
@@ -682,7 +683,18 @@ class channel_MBRTU(Node):
             self._startup_requested = False
             self._write_stop(STOP_NORMAL, STOP_NORMAL)
             self._write_speed(0, 0)
-            self.get_logger().info("上电初始化：停止电机，目标速度设置为0")
+            # 右电机：起始地址 0x0039，写 [高半字, 低半字]
+            self.ser.write_registers(
+                address=0x0010,
+                values=[0x0000,0x0000],
+                device_id=self.slave_id,
+            )
+            self.ser.write_registers(
+                address=0x001B,
+                values=[0x0000, 0x0000],
+                device_id=self.slave_id,
+            )
+            self.get_logger().info("上电初始化：停止电机，目标速度设置为0，初始位置设置为0")
             self.get_logger().info(f"{self.max_rpm}")
             return
         # 4) 速度指令变化时写入（降低总线负载）

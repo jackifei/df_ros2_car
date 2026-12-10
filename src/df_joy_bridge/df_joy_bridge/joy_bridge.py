@@ -18,7 +18,8 @@ import rclpy
 from rclpy.node import Node
 from df_joy_sbus.msg import JoyValue
 from df_joy_bridge.msg import JoyState
-
+from geometry_msgs.msg import Twist, TwistStamped
+import math
 # 通道号固定为前 10 个通道，与 JoyState.msg 中的 ch01~ch10 保持一致
 CHANNEL_KEYS = [
     'ch01', 'ch02', 'ch03', 'ch04', 'ch05',
@@ -68,14 +69,91 @@ class JoyBridgeNode(Node):
             }
 
         # 发布话题
-        self._publisher = self.create_publisher(JoyState, output_topic, 10)
-        # 订阅话题
+        self._pub_joy = self.create_publisher(JoyState, output_topic, 10)
+        self._pub_cmd_vel_joy = self.create_publisher(Twist, '/cmd_vel_joy', 10)
+        # 订阅遥控器的数据话题
         self._subscription = self.create_subscription(JoyValue, input_topic, self._on_joy, 10)
+
+
+        # ===== 订阅导航的话题 /joy =====
+        self.cmd_vel_navsub = self.create_subscription(Twist, '/cmd_vel_nav', self.navsub_listener_callback, 10)
+
+        # ===== 发布 /cmd_vel =====
+        self.cmd_vel_pub = self.create_publisher(TwistStamped, '/ackermann_steering_controller/reference', 10)
+
+        # ===== 定时器 =====
+        self.publish_rate = 50  # 发布频率
+        self.timer = self.create_timer(1.0 / self.publish_rate, self.publish_cmd_vel)
+
+        self.last_joy_twist = Twist()  # 最近一次的手柄
+        self.last_nav_twist = Twist()  # 最近一次的导航
+        # self.cmd_vel_pub_ = Twist()
+        # 时间戳
+        self.last_joy_time = self.get_clock().now()
+        self.last_nav_time = self.get_clock().now()
+
+        self.manual_mode = False  # True=导航控制，False=手动控制
+        self.get_logger().info('nav/joy 选择器已启动，初始模式：手动(手柄)')
 
         self.get_logger().info(
             f'手柄桥接话题程序准备: {input_topic} -> {output_topic}')
         self.get_logger().info(
             f'开关通道固定为 6/7，判定阈值 {self._switch_threshold} us')
+
+
+    def navsub_listener_callback(self, msg: Twist):
+        """接收 导航控制twist"""
+        self.last_nav_twist = msg
+        self.last_nav_time = self.get_clock().now()
+        # output = self.last_nav_twist
+        # self.cmd_vel_pub.publish(output)
+        # self.get_logger().info(f'接收导航消息{self.last_nav_time}')
+
+    def joy_sub_callback(self, msg: Joy):
+        """接收手柄按键/摇杆原始数据，检测START按钮"""
+        # msg.buttons[7]  start按钮
+        but_start_index = 7
+        if msg.buttons[but_start_index] == 1 and self.manual_mode == False:
+            self.last_nav_time = self.get_clock().now()
+            self.manual_mode = True
+            self.get_logger().warn(f'START按钮切换模式 -> 自动导航')
+
+    def publish_cmd_vel(self):
+        """定时回调：根据当前模式及超时/介入情况，发布最终cmd_vel"""
+        now = self.get_clock().now()
+        dt_joy = (now - self.last_joy_time).nanoseconds / 1e9
+        dt_nav = (now - self.last_nav_time).nanoseconds / 1e9
+
+        # --- 强制接管条件 ---
+        # 1. 手柄有非零速度输入（人为介入）
+        joy_nonzero = (abs(self.last_joy_twist.linear.x) > 0.01 or
+                       abs(self.last_joy_twist.angular.z) > 0.01)
+        if joy_nonzero and self.manual_mode:
+            self.manual_mode = False
+            self.get_logger().warn(f'人工介入，已切换到手动模式')
+
+        # 2. 导航超时（10秒未收到新指令）
+        if self.manual_mode and dt_nav > 15.0:
+            self.manual_mode = False
+            self.get_logger().warn('导航超时(>15.0s)，自动切回手柄控制')
+
+        # --- 选择输出 ---
+        if self.manual_mode:
+            output = self.last_nav_twist
+        else:
+            output = self.last_joy_twist
+
+        # 构造 TwistStamped 消息
+        twist_stamped = TwistStamped()
+        twist_stamped.header.stamp = now.to_msg()
+        twist_stamped.header.frame_id = 'base_link'  # 可改为其他坐标系
+        twist_stamped.twist = output
+        # 安全保护：若无任何有效输入且超时，发布零速
+        # if dt_joy > 5.0 and dt_nav > 5.0:
+        #     output = Twist()
+        # output = self.last_nav_twist
+        self.cmd_vel_pub.publish(twist_stamped)
+
 
 
     # 修改点：映射规则（每个通道独立映射）
@@ -90,7 +168,6 @@ class JoyBridgeNode(Node):
         lo, hi = sorted((m['out_min'], m['out_max']))
         us = max(lo, min(hi, us))
         return us
-
     # 修改点：开关判定规则
     def _switch_state(self, us_value):
         """把微秒值转换为 0/1，默认 >= 阈值判为 1。"""
@@ -114,9 +191,9 @@ class JoyBridgeNode(Node):
         # 3. 组装输出消息
         out = JoyState()
         out.header = msg.header
-        out.ch01 = us_values[0]
+        out.ch01 = us_values[0] # 转向
         out.ch02 = us_values[1]
-        out.ch03 = us_values[2]
+        out.ch03 = us_values[2] # 前进后退
         out.ch04 = us_values[3]
         out.ch05 = us_values[4]
         out.ch06 = us_values[5]
@@ -129,14 +206,20 @@ class JoyBridgeNode(Node):
         out.switch06 = self._switch_state(us_values[SWITCH_CHANNELS_1])
         out.switch07 = self._switch_state(us_values[SWITCH_CHANNELS_2])
 
-
         # 需要添加开关状态，用来打开以后，固定前进速度，方便调试
         # if out.switch07:
         #     out.ch01 = us_values[0]
+        self._pub_joy.publish(out)
 
-
-
-        self._publisher.publish(out)
+        """将Joy消息转为Twist并发布"""
+        # 检查轴数组长度是否足够
+        twist = Twist()
+        # 线速度 (前后)
+        twist.linear.x = us_values[2]  # 前进后退
+        twist.angular.z = us_values[0]  # 转向
+        # if abs(twist.linear.x) < 0.15:
+        #     twist.angular.z = 0.0
+        self._pub_cmd_vel_joy.publish(twist)
 
 
 def main(args=None):

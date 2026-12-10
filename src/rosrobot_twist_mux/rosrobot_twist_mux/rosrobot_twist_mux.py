@@ -32,7 +32,7 @@ class CmdVel_Mux_Sync(Node):
         # ===== 订阅遥控器节点 /joy ===== 
         self.cmd_vel_navsub = self.create_subscription(Twist, '/cmd_vel_nav', self.navsub_listener_callback, 10)
         # ===== 订阅遥控器节点 /joy ===== 
-        self.joy_sub = self.create_subscription(Joy, '/joy', self.joy_sub_callback, 10)
+        self.joy_sub = self.create_subscription(Joy, '/joy_state', self.joy_sub_callback, 10)
 
         # ===== 发布 /cmd_vel =====
         self.cmd_vel_pub = self.create_publisher(TwistStamped, '/ackermann_steering_controller/reference', 10)
