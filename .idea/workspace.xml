@@ -2,9 +2,7 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="9a9133e0-1172-4fee-ad77-a99bfcfbf683" name="更改" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/df_joy_bridge/df_joy_bridge/joy_bridge.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/df_joy_bridge/df_joy_bridge/joy_bridge.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/df_joy_bridge/msg/JoyState.msg" beforeDir="false" afterPath="$PROJECT_DIR$/src/df_joy_bridge/msg/JoyState.msg" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -152,7 +150,7 @@
       <workItem from="1796694315041" duration="19522000" />
       <workItem from="1796795169954" duration="11257000" />
       <workItem from="1796881452217" duration="10078000" />
-      <workItem from="1796960066248" duration="11776000" />
+      <workItem from="1796960066248" duration="11886000" />
     </task>
     <servers />
   </component>
