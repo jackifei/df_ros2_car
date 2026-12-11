@@ -228,7 +228,7 @@ class JoyBridgeNode(Node):
         # if abs(twist.linear.x) < 0.15:
         #     twist.angular.z = 0.0
         self._pub_cmd_vel_joy.publish(twist)
-        self.last_joy_twist = twist
+        self.last_joy_twist = twist   #给阿克曼控制器的输入进行赋值
         self.publish_cmd_vel()
 
 
