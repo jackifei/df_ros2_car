@@ -18,3 +18,4 @@ float32  ch10
 # ---- 开关量状态（0/1）----
 uint8 switch06
 uint8 switch07
+

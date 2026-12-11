@@ -68,31 +68,36 @@ class JoyBridgeNode(Node):
                     self.get_parameter(f'channel_mapping.{key}.out_max').value),
             }
 
-        # 发布话题
+
+        # 订阅遥控器的数据话题 100HZ
+        self._subscription = self.create_subscription(JoyValue, input_topic, self._on_joy, 10)
+        # 发布话题  100HZ，手柄回调驱动的频率
         self._pub_joy = self.create_publisher(JoyState, output_topic, 10)
         self._pub_cmd_vel_joy = self.create_publisher(Twist, '/cmd_vel_joy', 10)
-        # 订阅遥控器的数据话题
-        self._subscription = self.create_subscription(JoyValue, input_topic, self._on_joy, 10)
 
 
         # ===== 订阅导航的话题 /joy =====
         self.cmd_vel_navsub = self.create_subscription(Twist, '/cmd_vel_nav', self.navsub_listener_callback, 10)
 
-        # ===== 发布 /cmd_vel =====
+        # ===== 发布 /cmd_vel ===== 100HZ
         self.cmd_vel_pub = self.create_publisher(TwistStamped, '/ackermann_steering_controller/reference', 10)
 
         # ===== 定时器 =====
-        self.publish_rate = 50  # 发布频率
-        self.timer = self.create_timer(1.0 / self.publish_rate, self.publish_cmd_vel)
+        # self.publish_rate = 50  # 发布频率
+        # self.timer = self.create_timer(1.0 / self.publish_rate, self.publish_cmd_vel)
 
-        self.last_joy_twist = Twist()  # 最近一次的手柄
-        self.last_nav_twist = Twist()  # 最近一次的导航
+        self.last_joy_twist = Twist()  # 最近一次的手柄 属性更新
+        self.last_nav_twist = Twist()  # 最近一次的导航 属性更新
         # self.cmd_vel_pub_ = Twist()
         # 时间戳
         self.last_joy_time = self.get_clock().now()
         self.last_nav_time = self.get_clock().now()
 
         self.manual_mode = False  # True=导航控制，False=手动控制
+        self.cli_yaw_mode = False # 标定航向模式
+        self._last_switch06 = False  # 记录上一帧开关状态
+        self.time_out = 10.0
+
         self.get_logger().info('nav/joy 选择器已启动，初始模式：手动(手柄)')
 
         self.get_logger().info(
@@ -105,18 +110,7 @@ class JoyBridgeNode(Node):
         """接收 导航控制twist"""
         self.last_nav_twist = msg
         self.last_nav_time = self.get_clock().now()
-        # output = self.last_nav_twist
-        # self.cmd_vel_pub.publish(output)
-        # self.get_logger().info(f'接收导航消息{self.last_nav_time}')
 
-    def joy_sub_callback(self, msg: Joy):
-        """接收手柄按键/摇杆原始数据，检测START按钮"""
-        # msg.buttons[7]  start按钮
-        but_start_index = 7
-        if msg.buttons[but_start_index] == 1 and self.manual_mode == False:
-            self.last_nav_time = self.get_clock().now()
-            self.manual_mode = True
-            self.get_logger().warn(f'START按钮切换模式 -> 自动导航')
 
     def publish_cmd_vel(self):
         """定时回调：根据当前模式及超时/介入情况，发布最终cmd_vel"""
@@ -124,18 +118,17 @@ class JoyBridgeNode(Node):
         dt_joy = (now - self.last_joy_time).nanoseconds / 1e9
         dt_nav = (now - self.last_nav_time).nanoseconds / 1e9
 
-        # --- 强制接管条件 ---
         # 1. 手柄有非零速度输入（人为介入）
         joy_nonzero = (abs(self.last_joy_twist.linear.x) > 0.01 or
                        abs(self.last_joy_twist.angular.z) > 0.01)
         if joy_nonzero and self.manual_mode:
             self.manual_mode = False
-            self.get_logger().warn(f'人工介入，已切换到手动模式')
+            self.get_logger().warn(f'人工介入，已切换到手动模式,请关闭手柄右上角自主导航按钮')
 
         # 2. 导航超时（10秒未收到新指令）
-        if self.manual_mode and dt_nav > 15.0:
+        if self.manual_mode and dt_nav > self.time_out:
             self.manual_mode = False
-            self.get_logger().warn('导航超时(>15.0s)，自动切回手柄控制')
+            self.get_logger().warn(f'导航超时(>{self.time_out}秒)，自动切回手柄控制')
 
         # --- 选择输出 ---
         if self.manual_mode:
@@ -196,15 +189,30 @@ class JoyBridgeNode(Node):
         out.ch03 = us_values[2] # 前进后退
         out.ch04 = us_values[3]
         out.ch05 = us_values[4]
-        out.ch06 = us_values[5]
-        out.ch07 = us_values[6]
+        out.ch06 = us_values[5] # 航向标定
+        out.ch07 = us_values[6] # 启动导航 上升沿有效
         out.ch08 = us_values[7]
         out.ch09 = us_values[8]
         out.ch10 = us_values[9]
 
         # 4. 开关量：开关通道固定为 6/7，按 switch_threshold 转换
-        out.switch06 = self._switch_state(us_values[SWITCH_CHANNELS_1])
-        out.switch07 = self._switch_state(us_values[SWITCH_CHANNELS_2])
+        out.switch06 = self._switch_state(us_values[5])
+        out.switch07 = self._switch_state(us_values[6])
+
+        if out.switch06 != self._last_switch06:
+            if out.switch06:
+                self.get_logger().warn('切换到 -> 航向标定')
+                self.cli_yaw_mode = True
+            else:
+                self.get_logger().warn('关闭 -> 航向标定')
+                self.cli_yaw_mode = False
+            self._last_switch06 = out.switch06  # 更新记忆，避免重复打印
+
+        if out.switch07 and self.manual_mode == False:
+            self.last_nav_time = self.get_clock().now()
+            self.manual_mode = True
+            self.get_logger().warn(f'START按钮切换模式 -> 自动导航')
+            self.get_logger().warn(f'导航超时 -> {self.time_out} 自动退出导航')
 
         # 需要添加开关状态，用来打开以后，固定前进速度，方便调试
         # if out.switch07:
@@ -220,6 +228,8 @@ class JoyBridgeNode(Node):
         # if abs(twist.linear.x) < 0.15:
         #     twist.angular.z = 0.0
         self._pub_cmd_vel_joy.publish(twist)
+        self.last_joy_twist = twist
+        self.publish_cmd_vel()
 
 
 def main(args=None):
