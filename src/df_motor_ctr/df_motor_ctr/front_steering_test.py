@@ -284,19 +284,19 @@ class FrontSteeringNode(Node):
             Imu, self._imu_topic, self._imu_callback, 10)
 
         # =====================话题=============================================
-        # ---- 订阅，订阅的阿克曼控制器发下的前轮转向角度话题 50HZ ----
+        # ---- 订阅，订阅的阿克曼控制器发下的前轮转向角度话题 50HZ ---- 从此处降频
         self._steer_sub = self.create_subscription(
             Float64MultiArray,
             '/hardware/front_steering_cmd',
             self._dir_callback,
             10,
         )
-        # ---- 发布关节状态到阿克曼控制器反馈节点 通过阿克曼控制器下发的转向角度话题转发 50HZ----
+        # ---- 接收的50HZ 发布关节状态到阿克曼控制器反馈节点 通过阿克曼控制器下发的转向角度话题转发 50HZ----
         self.steer_feedback_pub = self.create_publisher(
             JointState, '/hardware/steer_feedback', 10)
 
         # =====================手柄节点=============================================
-        # 订阅手柄的桥接节点，50HZ频率，不再使用事件触发····
+        # 订阅手柄的桥接节点，100HZ频率，不再使用事件触发····
         self._calib_sub = self.create_subscription(
            JoyState, '/joy_state', self._joy_state_callback, 10)
 
@@ -625,10 +625,20 @@ class FrontSteeringNode(Node):
         """50HZ 接收 /hardware/front_steering_cmd（rad），计算目标位置并下发。"""
         if not msg.data:
             return
-        base_rad = (msg.data[0] + msg.data[1]) / 2.0
-        self.get_logger().info(f'{msg.data[0]}-{msg.data[1]}-平均{base_rad}')
+        self.base_rad = (msg.data[0] + msg.data[1]) / 2.0
+        self.get_logger().info(f'{msg.data[0]}-{msg.data[1]}-平均{self.base_rad}')
         # 航向保持 PID 修正（度）
         # heading_correction_deg = self._compute_heading_correction(base_rad)
+        # 根据线速度和角速度以及车架计算前轮转向角
+        # delta  = self.cmd_vel_to_delta_(linear_x=linear_x,angular_z=angular_z)
+        pulse,deg = self.delta_to_pulse(self.base_rad)
+        # PID补偿添加位置
+
+        self._current_target_pulses = pulse
+        # 值改变发送一次标志位
+        if self._pos_last_ != self._current_target_pulses and self._pos_change_trig == False:
+            self._pos_change_trig = True
+            self._pos_last_ = self._current_target_pulses
 
         self._publish_feedback(self.base_rad)
 
@@ -641,7 +651,7 @@ class FrontSteeringNode(Node):
         msg.velocity = [0.0, 0.0, 0.0, 0.0]
         self.steer_feedback_pub.publish(msg)
 
-    # ===================IMU 与航向保持 PID（移植自 wheel_dir_pwm.py）===============================================
+    # ===================IMU 与航向保持 PID（移植自 wheel_dir_pwm.py）====================================
     """IMU回调"""
     def _imu_callback(self, msg: Imu):
         now = self.get_clock().now()
@@ -781,7 +791,7 @@ class FrontSteeringNode(Node):
         self._disable_heading_control()
         self.get_logger().warn('检测到 IMU 异常，关闭航向 PID')
 
-    # ===================IMU 与航向保持 PID（移植自 wheel_dir_pwm.py）===============================================
+    # ===================IMU 与航向保持 PID（移植自 wheel_dir_pwm.py）====================================
     def _disable_heading_control(self):
         self._heading_control_active = False
         self._heading_reference = None
@@ -849,9 +859,10 @@ class FrontSteeringNode(Node):
         # )
         return correction
 
-    # ==================遥控的回调函数  各个通道的数值回调更新 ================================================
+    # ==================遥控的回调函数  各个通道的数值回调更新 ==============================================
     def _joy_state_callback(self, msg: JoyState):
         """遥控触发的各个通道的数值回调"""
+        """50HZ 接收 /hardware/front_steering_cmd（rad），计算目标位置并下发。"""
         now = self.get_clock().now()
         raw_channels = [
             msg.ch01, msg.ch02, msg.ch03, msg.ch04, msg.ch05,
@@ -878,17 +889,17 @@ class FrontSteeringNode(Node):
                 self.is_straight = True
             else:
                 self.is_straight = False
-
-        # 根据线速度和角速度以及车架计算前轮转向角
-        delta  = self.cmd_vel_to_delta_(linear_x=linear_x,angular_z=angular_z)
-        pulse,deg = self.delta_to_pulse(delta)
-        # PID补偿添加位置
-
-        self._current_target_pulses = pulse
-        # 值改变发送一次标志位
-        if self._pos_last_ != self._current_target_pulses and self._pos_change_trig == False:
-            self._pos_change_trig = True
-            self._pos_last_ = self._current_target_pulses
+        #
+        # # 根据线速度和角速度以及车架计算前轮转向角
+        # delta  = self.cmd_vel_to_delta_(linear_x=linear_x,angular_z=angular_z)
+        # pulse,deg = self.delta_to_pulse(delta)
+        # # PID补偿添加位置
+        #
+        # self._current_target_pulses = pulse
+        # # 值改变发送一次标志位
+        # if self._pos_last_ != self._current_target_pulses and self._pos_change_trig == False:
+        #     self._pos_change_trig = True
+        #     self._pos_last_ = self._current_target_pulses
 
 
     # ==================twist转换成前轮转向角 ================================================

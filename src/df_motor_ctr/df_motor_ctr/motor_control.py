@@ -198,12 +198,12 @@ class channel_MBRTU(Node):
 
         # ---------- 订阅：阿克曼控制器下发 后轮速度指令 ----------
         # 消息格式 Float64MultiArray，data = [右轮, 左轮]，单位由 input_unit 决定。
-        # self.sub_rear = self.create_subscription(
-        #     Float64MultiArray,
-        #     "/hardware/rear_wheel_cmd",
-        #     self.rear_wheel_callback,
-        #     10,
-        # )
+        self.sub_rear = self.create_subscription(
+            Float64MultiArray,
+            "/hardware/rear_wheel_cmd",
+            self.rear_wheel_callback,
+            10,
+        )
 
         # ---------- 订阅：前轮转向反馈（JointState）----------
         # 该话题中已经存在了前轮转向角，把后轮驱动合并进后轮发布的 JointState 中，方便里程计/控制器使用。
@@ -222,11 +222,12 @@ class channel_MBRTU(Node):
         # 后轮的累计例程
         self.result_l_rpm = 0.0
         self.result_r_rpm = 0.0
-
+        self.l_rpm_v_ = 0.0
+        self.r_rpm_v_ = 0.0
 
         # 手柄没有急停，轻推左摇杆，即可从NAV导航中抢车，摇杆默认回中速度为0，即可停车
-        self._calib_sub = self.create_subscription(
-            JoyState, '/joy_state', self._joy_state_callback, 10)
+        # self._calib_sub = self.create_subscription(
+        #     JoyState, '/joy_state', self._joy_state_callback, 10)
         # ---------- 状态变量 ----------
         self.steer_angle = 0.0                # 前轮转向角(rad)，来自 steer_feedback
 
@@ -528,36 +529,32 @@ class channel_MBRTU(Node):
             self.get_logger().warn("rear_wheel_cmd 数据长度不足 2，忽略")
             return
 
-        right_in = float(msg.data[0])
-        left_in = float(msg.data[1])
+        self.target_linespeed_r = float(msg.data[0])
+        self.target_linespeed_l = float(msg.data[1])
 
-        # 单位换算 -> 轮子转速(RPM)
-        if self.input_unit == "m_s":
-            right_rpm = self.linear_velocity_to_rpm(right_in)
-            left_rpm = self.linear_velocity_to_rpm(left_in)
-        else:  # 默认 'rad_s'
-            right_rpm = self.rad_per_sec_to_rpm(right_in)
-            left_rpm = self.rad_per_sec_to_rpm(left_in)
+        # 3通道是前进后退指令，这里是线速度
+        # self.target_linespeed_l = raw_channels[2]
+        # self.target_linespeed_r = -raw_channels[2]
+        # 值改变发送一次标志位
 
-        # 方向校正（电机实际安装方向可能相反，通过配置 ±1 校正）
-        right_rpm *= self.right_dir_sign
-        left_rpm *= self.left_dir_sign
+        if self.last_target_linespeed_l != self.target_linespeed_l or self.last_target_linespeed_r != self.target_linespeed_r:
+            if self._speed_dirty == False:
+                # 包含方向
+                # 线速度转转速
+                left_rpm = self.linear_velocity_to_rpm(self.target_linespeed_l)
+                right_rpm = self.linear_velocity_to_rpm(self.target_linespeed_r)
+                # 根据线速度进行角速度限幅
+                # delta = self.cmd_vel_to_delta(left_rpm, right_rpm)
 
-        # 最高线速度限幅（低速车，默认 0.5 m/s）
-        right_rpm = max(-self.max_rpm, min(self.max_rpm, right_rpm))
-        left_rpm = max(-self.max_rpm, min(self.max_rpm, left_rpm))
+                self.target_l_rpm = -max(-self.max_rpm, min(self.max_rpm, left_rpm))
+                self.target_r_rpm = -max(-self.max_rpm, min(self.max_rpm, right_rpm))
 
-        # 取整（寄存器只能写整数 RPM），并仅在变化时置写入标志
-        right_rpm = int(round(right_rpm))
-        left_rpm = int(round(left_rpm))
+                self.last_target_linespeed_l = self.target_linespeed_l
+                self.last_target_linespeed_r = self.target_linespeed_r
 
-        with self._lock:
-            changed = (right_rpm != self.target_r_rpm
-                       or left_rpm != self.target_l_rpm)
-            self.target_r_rpm = right_rpm
-            self.target_l_rpm = left_rpm
-            if changed:
                 self._speed_dirty = True
+
+
 
     def steer_feedback_callback(self, msg: JointState):
         """接收前轮转向反馈，记录前轮转向角(rad)。"""
@@ -566,6 +563,8 @@ class channel_MBRTU(Node):
             # 前轮转向角在 position[1]（左前）与 position[3]（右前）。
             if msg.position:
                 self.steer_angle = float(msg.position[1])
+                # 发布关节反馈
+                self._publish_feedback(self.steer_angle)
         except Exception:  # noqa: BLE001
             pass
 
@@ -579,14 +578,12 @@ class channel_MBRTU(Node):
         if msg.data:
             self._reset_requested = True
 
-    def _publish_feedback(self):
+    def _publish_feedback(self,steer_angle):
         """定时发布合并后的关节反馈（供里程计/阿克曼控制器使用）。"""
         with self._lock:
             # 反馈转速 -> 角速度(rad/s)，并应用方向校正使其与物理方向一致。
-            v_l = self.rpm_to_rad_per_sec(self.l_rpm) * self.left_dir_sign
-            v_r = self.rpm_to_rad_per_sec(self.r_rpm) * self.right_dir_sign
-
-            steer = self.steer_angle  # 前轮转向角
+            v_l = self.rpm_to_rad_per_sec(self.l_rpm_v_) * self.left_dir_sign
+            v_r = self.rpm_to_rad_per_sec(self.r_rpm_v_) * self.right_dir_sign
 
         rad_result_l = self.result_l_rpm * math.pi * 2
         rad_result_r = self.result_r_rpm * math.pi * 2
@@ -596,11 +593,12 @@ class channel_MBRTU(Node):
         joint.name = ["lh_joint", "lq_joint", "rh_joint", "rq_joint"]
 
         # position: [左后角度, 左前转向角, 右后角度, 右前转向角]
-        joint.position = [rad_result_l, steer, rad_result_r, steer]
+        joint.position = [rad_result_l, steer_angle, rad_result_r, steer_angle]
         # velocity: [左后轮角速度, 左前轮0, 右后轮角速度, 右前轮0]
         joint.velocity = [v_l, 0.0, v_r, 0.0]
 
         self.joint_feedback_pub.publish(joint)
+
 
     # 通信线程
     def _comm_loop(self):
@@ -614,11 +612,23 @@ class channel_MBRTU(Node):
             try:
                 # 操作处理方法··
                 self._process_commands()
-                # 读取状态
+                # 读取转速
+                l_rpm_v = self.ser.read_holding_registers(
+                    address=0x0014, count=2, device_id=self.slave_id)
+                r_rpm_v = self.ser.read_holding_registers(
+                    address=0x0009, count=2, device_id=self.slave_id)
+
+                l_rpm_v_v = l_rpm_v.registers
+                r_rpm_v_v = r_rpm_v.registers
+                self.l_rpm_v_ = self._words_to_s32(l_rpm_v_v[0], l_rpm_v_v[1])
+                self.r_rpm_v_ = self._words_to_s32(r_rpm_v_v[0], r_rpm_v_v[1])
+
+                # 读取位置
                 l_resp = self.ser.read_holding_registers(
                     address=0x001B, count=2, device_id=self.slave_id)
                 r_resp = self.ser.read_holding_registers(
                     address=0x0010, count=2, device_id=self.slave_id)
+
 
                 l_resp_regs = l_resp.registers
                 r_resp_regs = r_resp.registers
