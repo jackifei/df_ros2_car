@@ -517,6 +517,7 @@ class channel_MBRTU(Node):
         #     self.get_logger().info(f'6 标定开关打开={switch06}')
         #     self._button_preess_status = True
 
+
     def rear_wheel_callback(self, msg: Float64MultiArray):
         """
         接收后轮速度指令。
@@ -529,8 +530,8 @@ class channel_MBRTU(Node):
             self.get_logger().warn("rear_wheel_cmd 数据长度不足 2，忽略")
             return
 
-        self.target_linespeed_r = float(msg.data[0])
-        self.target_linespeed_l = float(msg.data[1])
+        self.target_linespeed_r = float(msg.data[0]) * self.wheel_diameter_m / 2 * self.right_dir_sign
+        self.target_linespeed_l = float(msg.data[1]) * self.wheel_diameter_m / 2 * self.left_dir_sign
 
         # 3通道是前进后退指令，这里是线速度
         # self.target_linespeed_l = raw_channels[2]
@@ -541,8 +542,8 @@ class channel_MBRTU(Node):
             if self._speed_dirty == False:
                 # 包含方向
                 # 线速度转转速
-                left_rpm = self.linear_velocity_to_rpm(self.target_linespeed_l)
-                right_rpm = self.linear_velocity_to_rpm(self.target_linespeed_r)
+                left_rpm = int(self.linear_velocity_to_rpm(self.target_linespeed_l))
+                right_rpm = int(self.linear_velocity_to_rpm(self.target_linespeed_r))
                 # 根据线速度进行角速度限幅
                 # delta = self.cmd_vel_to_delta(left_rpm, right_rpm)
 
@@ -657,10 +658,13 @@ class channel_MBRTU(Node):
                     self._last_l_rpm_count = l_rpm_count
                 if self._last_r_rpm_count is None:
                     self._last_r_rpm_count = r_rpm_count
+
                 self.result_l_rpm = l_rpm_count - self._last_l_rpm_count
                 self.result_r_rpm = r_rpm_count - self._last_r_rpm_count
-                self.get_logger().info(f"左弧度:{self.l_pos_rad:.2f},右弧度:{self.r_pos_rad:.2f},左转数:{self.result_l_rpm:.2f},右转数:{self.result_r_rpm:.2f}")
+                # self.get_logger().info(f"左弧度:{self.l_pos_rad:.2f},右弧度:{self.r_pos_rad:.2f},左转数:{self.result_l_rpm:.2f},右转数:{self.result_r_rpm:.2f}")
                 # self._read_feedback()
+                # self.get_logger().info(f"左里程:{self.result_l_rpm:.2f},右里程:{self.result_r_rpm:.2f}")
+
                 # 状态日志更新部分，后期运行可删除
             except Exception as exc:  # noqa: BLE001
                 self.get_logger().warn(f"通信循环异常: {exc}")
@@ -713,7 +717,7 @@ class channel_MBRTU(Node):
             if self._write_speed(self.target_l_rpm, self.target_r_rpm):
                 self._last_write_l_rpm = self.target_l_rpm
                 self._last_write_r_rpm = self.target_r_rpm
-                self.get_logger().info(f"左轮速度：{-self._last_write_l_rpm:.2f}右轮速度：{self._last_write_r_rpm:.2f}")
+                # self.get_logger().info(f"左轮速度：{-self._last_write_l_rpm:.2f}右轮速度：{self._last_write_r_rpm:.2f}")
                 self._speed_dirty = False
 
     def _do_quick_stop(self):

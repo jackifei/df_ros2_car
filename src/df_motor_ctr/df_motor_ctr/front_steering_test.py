@@ -626,14 +626,13 @@ class FrontSteeringNode(Node):
         if not msg.data:
             return
         self.base_rad = (msg.data[0] + msg.data[1]) / 2.0
-        self.get_logger().info(f'{msg.data[0]}-{msg.data[1]}-平均{self.base_rad}')
+        # self.get_logger().info(f'{msg.data[0]}-{msg.data[1]}-平均{self.base_rad}')
         # 航向保持 PID 修正（度）
         # heading_correction_deg = self._compute_heading_correction(base_rad)
         # 根据线速度和角速度以及车架计算前轮转向角
         # delta  = self.cmd_vel_to_delta_(linear_x=linear_x,angular_z=angular_z)
         pulse,deg = self.delta_to_pulse(self.base_rad)
         # PID补偿添加位置
-
         self._current_target_pulses = pulse
         # 值改变发送一次标志位
         if self._pos_last_ != self._current_target_pulses and self._pos_change_trig == False:
