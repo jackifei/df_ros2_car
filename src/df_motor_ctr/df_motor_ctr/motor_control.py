@@ -581,10 +581,10 @@ class channel_MBRTU(Node):
 
     def _publish_feedback(self,steer_angle):
         """定时发布合并后的关节反馈（供里程计/阿克曼控制器使用）。"""
-        with self._lock:
-            # 反馈转速 -> 角速度(rad/s)，并应用方向校正使其与物理方向一致。
-            v_l = self.rpm_to_rad_per_sec(self.l_rpm_v_) * self.left_dir_sign
-            v_r = self.rpm_to_rad_per_sec(self.r_rpm_v_) * self.right_dir_sign
+        # with self._lock:
+        # 反馈转速 -> 角速度(rad/s)，并应用方向校正使其与物理方向一致。
+        v_l = self.rpm_to_rad_per_sec(self.l_rpm_v_) * self.left_dir_sign
+        v_r = self.rpm_to_rad_per_sec(self.r_rpm_v_) * self.right_dir_sign
 
         rad_result_l = self.result_l_rpm * math.pi * 2
         rad_result_r = self.result_r_rpm * math.pi * 2

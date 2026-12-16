@@ -52,7 +52,7 @@ ekf_filter_node:
       - false   # 8:  vz
       - false   # 9:  vroll
       - false   # 10: vpitch
-      - true    # 11: vyaw 横摆角速度
+      - false    # 11: vyaw 横摆角速度
       - false   # 12: ax
       - false   # 13: ay
       - false   # 14: az
@@ -76,7 +76,7 @@ ekf_filter_node:
       - false   # 8:  vz
       - false   # 9:  vroll
       - false   # 10: vpitch
-      - true   # 11: vyaw  当前 IMU 未发布角速度
+      - false   # 11: vyaw  当前 IMU 未发布角速度
       - false   # 12: ax
       - false   # 13: ay
       - false   # 14: az

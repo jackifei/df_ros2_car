@@ -133,22 +133,22 @@ def generate_launch_description():
 		#       - 阿克曼控制器需已发布 /ackermann_steering_controller/odometry；
 		#       - IMU 驱动需已发布 /imu/data，frame_id 为 imu_link。
 		# ============================================================
-		# # 5.2 EKF 节点，参数文件见 rosrobot_localization/config/ekf_params.yaml
-		# config_path_ekf = os.path.join(
-		# 	get_package_share_directory('rosrobot_localization'),
-		# 	'config',
-		# 	'ekf_params.yaml'
-		# )
-		# nodes.append(Node(
-		# 	package='robot_localization',
-		# 	executable='ekf_node',
-		# 	name='ekf_filter_node',
-		# 	output='screen',
-		# 	parameters=[
-		# 		config_path_ekf,
-		# 		{'use_sim_time': False},
-		# 	],
-		# ))
+		# 5.2 EKF 节点，参数文件见 rosrobot_localization/config/ekf_params.yaml
+		config_path_ekf = os.path.join(
+			get_package_share_directory('rosrobot_localization'),
+			'config',
+			'ekf_params.yaml'
+		)
+		nodes.append(Node(
+			package='robot_localization',
+			executable='ekf_node',
+			name='ekf_filter_node',
+			output='screen',
+			parameters=[
+				config_path_ekf,
+				{'use_sim_time': False},
+			],
+		))
 
 		# ============================================================
 		# 7. 启动twist选择分配器，并且启动手柄节点，
