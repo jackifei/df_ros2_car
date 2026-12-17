@@ -174,6 +174,13 @@ def generate_launch_description():
 			}.items(),
 		))
 
+		# 里程计轨迹转 Path，供 RViz 显示
+		nodes.append(Node(
+			package='rosrobot_top_control',
+			executable='odom_to_path',
+			name='odom_to_path',
+			output='screen',
+		))
 		# ============================================================
 		# 10. RViz2 —— 可视化
 		#    使用 odom_display.rviz 配置：

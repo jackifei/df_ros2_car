@@ -35,7 +35,8 @@ setup(
     entry_points={
         'console_scripts': [
             # 节点入口
-            'rosrobot_top_control = rosrobot_top_control.rosrobot_top_control:main'
+            'rosrobot_top_control = rosrobot_top_control.rosrobot_top_control:main',
+            'odom_to_path = rosrobot_top_control.odom_to_path:main',
         ],
     },
 )

@@ -55,7 +55,7 @@
       <geometry>
         <cylinder radius="0.04" length="0.04" />
       </geometry>
-      <material name="lidar_material">
+      <material name="lidar_2dmaterial">
         <color rgba="0.1 0.1 0.9 1.0"/>
       </material>
     </visual>
@@ -83,7 +83,7 @@
       <geometry>
         <cylinder radius="0.08" length="0.05" />
       </geometry>
-      <material name="lidar_material">
+      <material name="lidar_3dmaterial">
         <color rgba="0.1 0.1 0.9 1.0"/>
       </material>
     </visual>
@@ -102,15 +102,15 @@
     </inertial>
   </link>
   <!-- ============================================================ -->
-  <!-- LINK: cam_Link3D               -->
+  <!-- LINK: camera_link               -->
   <!-- ============================================================ -->
-  <link name="cam_Link3D">
+  <link name="camera_link">
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
         <box size="0.05 0.25 0.05" />   <!-- ★ 长 宽 高 -->
       </geometry>
-      <material name="lidar_material">
+      <material name="camera_link_material">
         <color rgba="0.1 0.1 0.9 1.0"/>
       </material>
     </visual>
@@ -260,9 +260,9 @@
     <child  link="imu_link" />
     <origin xyz="0.475 0 0.2" rpy="0 0 0" />      <!-- ★ IMU 位置 -->
   </joint>
-  <joint name="cam_Link3D_joint" type="fixed">
+  <joint name="camera_link_joint" type="fixed">
     <parent link="base_link" />
-    <child  link="cam_Link3D" />
+    <child  link="camera_link" />
     <origin xyz="0 0 0.6" rpy="0 0 0" />      <!-- ★ 相机 位置 -->
   </joint>
 

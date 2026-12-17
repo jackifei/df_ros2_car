@@ -565,7 +565,7 @@ class channel_MBRTU(Node):
             if msg.position:
                 self.steer_angle = float(msg.position[1])
                 # 发布关节反馈
-                self._publish_feedback(self.steer_angle)
+                self._publish_feedback(-self.steer_angle)
         except Exception:  # noqa: BLE001
             pass
 

@@ -23,6 +23,29 @@ class ybimu_driver(Node):
         self.robot = None
 
 
+        # ---- 低通滤波器状态 ----
+        self._gyro_alpha = 0.1  # 陀螺仪滤波系数，越小越平滑（0~1）越平滑延迟越大
+        self._yaw_alpha = 0.1   # 航向滤波系数
+        self._gx_f = 0.0
+        self._gy_f = 0.0
+        self._gz_f = 0.0
+        self._yaw_f = None
+
+    @staticmethod
+    def _normalize_angle(a):
+        """把角度归一到 [-pi, pi]，处理 ±pi 回绕。"""
+        a = math.fmod(a + math.pi, 2.0 * math.pi)
+        if a < 0:
+            a += 2.0 * math.pi
+        return a - math.pi
+
+    @staticmethod
+    def _yaw_from_quaternion(w, x, y, z):
+        """四元数 -> yaw。"""
+        return math.atan2(2.0 * (w * z + x * y),
+                          1.0 - 2.0 * (y * y + z * z))
+
+
     def init_topic(self):
         port_list = ["/dev/ttyIMU"]
         for port in port_list:
@@ -75,13 +98,37 @@ class ybimu_driver(Node):
         imu.linear_acceleration.x = ax * 1.0
         imu.linear_acceleration.y = ay * 1.0
         imu.linear_acceleration.z = az * 1.0
-        imu.angular_velocity.x = gx * 1.0
-        imu.angular_velocity.y = gy * 1.0
-        imu.angular_velocity.z = gz * 1.0
-        imu.orientation.w = q0
-        imu.orientation.x = q1
-        imu.orientation.y = q2
-        imu.orientation.z = q3
+        # imu.angular_velocity.x = gx * 1.0
+        # imu.angular_velocity.y = gy * 1.0
+        # imu.angular_velocity.z = gz * 1.0
+        # imu.orientation.w = q0
+        # imu.orientation.x = q1
+        # imu.orientation.y = q2
+        # imu.orientation.z = q3
+        # ---------- 陀螺仪一阶低通滤波 ----------
+        self._gx_f = self._gyro_alpha * gx + (1.0 - self._gyro_alpha) * self._gx_f
+        self._gy_f = self._gyro_alpha * gy + (1.0 - self._gyro_alpha) * self._gy_f
+        self._gz_f = self._gyro_alpha * gz + (1.0 - self._gyro_alpha) * self._gz_f
+
+        imu.angular_velocity.x = self._gx_f
+        imu.angular_velocity.y = self._gy_f
+        imu.angular_velocity.z = self._gz_f
+        # ---------- 航向 yaw 低通滤波（带角度回绕） ----------
+        yaw_raw = self._yaw_from_quaternion(q0, q1, q2, q3)
+        if self._yaw_f is None:
+            self._yaw_f = yaw_raw
+        else:
+            diff = self._normalize_angle(yaw_raw - self._yaw_f)
+            self._yaw_f = self._normalize_angle(self._yaw_f + self._yaw_alpha * diff)
+
+        yaw_filtered = self._yaw_f
+
+        # 用滤波后的 yaw 重建四元数（2D 车只关心 yaw，roll/pitch 置 0）
+        imu.orientation.w = math.cos(yaw_filtered / 2.0)
+        imu.orientation.x = 0.0
+        imu.orientation.y = 0.0
+        imu.orientation.z = math.sin(yaw_filtered / 2.0)
+
 
         mag.header.stamp = time_stamp.to_msg()
         mag.header.frame_id = "imu_link"
