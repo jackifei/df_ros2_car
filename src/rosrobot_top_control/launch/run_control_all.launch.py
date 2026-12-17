@@ -13,7 +13,7 @@ from ament_index_python.packages import get_package_share_directory  # 查询功
 from launch_ros.substitutions import FindPackageShare
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import PathJoinSubstitution
-
+from launch.launch_description_sources import FrontendLaunchDescriptionSource
 
 def load_urdf(context) -> str:
 	"""从 rosrobot_description 包读取 URDF 文件，展开 $(find ...) 宏。"""
@@ -156,19 +156,22 @@ def generate_launch_description():
 		# 10. 启动USB相机 —— 可视化
 		#    获取/image_raw数据：
 		# ============================================================
-		print(f"启动USB相机")
-		nodes.append(Node(
-			package='usb_cam',
-			executable='usb_cam_node_exe',
-			name='usb_cam_node',
-			output='screen',
-			parameters=[
-				{'image_width': 1280,
-				 'image_height': 720,
-				 'pixel_format': 'mjpeg',  # 使用 MJPEG 可获得 30fps
-				 'framerate': 30.0,
-				 'camera_frame_id': 'camera_link',
-				 'io_method': 'mmap', }]
+		# 启动奥比中光 Astra 深度相机
+		# 启动奥比中光 Astra 深度相机
+		print(f"启动Astra深度相机")
+		astra_pro_launch = os.path.join(
+			get_package_share_directory('astra_camera'),
+			'launch',
+			'astra_pro.launch.xml',
+		)
+		nodes.append(IncludeLaunchDescription(
+			FrontendLaunchDescriptionSource(launch_file_path=astra_pro_launch),
+			launch_arguments={
+				'camera_name': 'camera',
+				# 需要覆盖默认参数时再加，例如：
+				# 'depth_registration': 'true',
+				# 'enable_point_cloud': 'true',
+			}.items(),
 		))
 
 		# ============================================================

@@ -91,7 +91,21 @@ class ybimu_driver(Node):
 
         baro.data = [height, temperature, pressure, pressure_contrast]
         euler.data = [roll, pitch, yaw]
-
+        imu.orientation_covariance = [
+            0.01, 0.0, 0.0,
+            0.0, 0.01, 0.0,
+            0.0, 0.0, 0.01,
+        ]
+        imu.angular_velocity_covariance = [
+            0.02, 0.0, 0.0,
+            0.0, 0.02, 0.0,
+            0.0, 0.0, 0.02,
+        ]
+        imu.linear_acceleration_covariance = [
+            0.05, 0.0, 0.0,
+            0.0, 0.05, 0.0,
+            0.0, 0.0, 0.05,
+        ]
         self.imuPublisher.publish(imu)
         self.magPublisher.publish(mag)
         self.baroPublisher.publish(baro)

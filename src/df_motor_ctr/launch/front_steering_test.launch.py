@@ -40,14 +40,14 @@ def generate_launch_description():
         output='screen',
     )
 
-    # IMU 滤波节点
-    imu_filter_node = Node(
-        package='imu_filter_madgwick',
-        executable='imu_filter_madgwick_node',  # 修正：正确的可执行名
-        name='imu_filter_madgwick',
-        output='screen',
-        parameters=[imu_filter_config],
-    )
+    # # IMU 滤波节点
+    # imu_filter_node = Node(
+    #     package='imu_filter_madgwick',
+    #     executable='imu_filter_madgwick_node',  # 修正：正确的可执行名
+    #     name='imu_filter_madgwick',
+    #     output='screen',
+    #     parameters=[imu_filter_config],
+    # )
     return LaunchDescription([
 
         Node(
@@ -80,6 +80,6 @@ def generate_launch_description():
             parameters=[config_path_dir],
         ),
         imu_driver_node,
-        imu_filter_node,
+        # imu_filter_node,
     ])
 
