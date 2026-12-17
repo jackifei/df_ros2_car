@@ -150,17 +150,26 @@ def generate_launch_description():
 			],
 		))
 
+
+
 		# ============================================================
-		# 7. 启动twist选择分配器，并且启动手柄节点，
+		# 10. 启动USB相机 —— 可视化
+		#    获取/image_raw数据：
 		# ============================================================
-		# existing_launch_path = os.path.join(
-		# 	FindPackageShare(package='rosrobot_top_control').find('rosrobot_top_control'),
-		# 	'launch',
-		# 	'robot_twist_mux.launch.py'
-		# )
-		# include_twist_mux = IncludeLaunchDescription(PythonLaunchDescriptionSource(existing_launch_path))
-		#
-		# nodes.append(include_twist_mux)
+		print(f"启动USB相机")
+		nodes.append(Node(
+			package='usb_cam',
+			executable='usb_cam_node_exe',
+			name='usb_cam_node',
+			output='screen',
+			parameters=[
+				{'image_width': 1280,
+				 'image_height': 720,
+				 'pixel_format': 'mjpeg',  # 使用 MJPEG 可获得 30fps
+				 'framerate': 30.0,
+				 'camera_frame_id': 'camera_link',
+				 'io_method': 'mmap', }]
+		))
 
 		# ============================================================
 		# 10. RViz2 —— 可视化
@@ -233,8 +242,6 @@ def generate_launch_description():
 		# server_bridge = IncludeLaunchDescription(PythonLaunchDescriptionSource(server_bridge_launch_path))
 		#
 		# nodes.append(server_bridge)
-		
-
 		# ============================================================
 		# 10. 启动USB相机 —— 可视化
 		#    获取/image_raw数据：
@@ -255,6 +262,8 @@ def generate_launch_description():
 		#         'camera_frame_id': 'camera_link',
 		#         'io_method': 'mmap',}]
 		#     ))
+
+
 
 		return nodes
 

@@ -32,9 +32,9 @@
   </link>
 
   <!-- ============================================================ -->
-  <!-- LINK: imu_visual_link（纯可视化，无 collision/inertial）       -->
+  <!-- LINK: imu_link      -->
   <!-- ============================================================ -->
-  <link name="imu_visual_link">
+  <link name="imu_link">
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
@@ -255,9 +255,9 @@
     <origin xyz="0.475 0 0.3" rpy="0 0 0" />      <!-- ★ 2D单线激光雷达位置 -->
   </joint>
 
-  <joint name="imu_visual_joint" type="fixed">
+  <joint name="imu_joint" type="fixed">
     <parent link="base_link" />
-    <child  link="imu_visual_link" />
+    <child  link="imu_link" />
     <origin xyz="0.475 0 0.2" rpy="0 0 0" />      <!-- ★ IMU 位置 -->
   </joint>
   <joint name="cam_Link3D_joint" type="fixed">
@@ -294,7 +294,7 @@
     <child  link="lq_Link" />
     <origin xyz=" 0.30  0.375  0.125" rpy="0 0 0" />   <!-- ★ -->
     <axis xyz="0 0 1" />
-    <limit lower="-0.75" upper="0.75" effort="10" velocity="5" />
+    <limit lower="-0.6" upper="0.6" effort="10" velocity="0.1" />
   </joint>
 
   <!-- 右前（转向） -->
@@ -303,7 +303,7 @@
     <child  link="rq_Link" />
     <origin xyz=" 0.30 -0.375  0.125" rpy="0 0 0" />   <!-- ★ -->
     <axis xyz="0 0 1" />
-    <limit lower="-0.75" upper="0.75" effort="10" velocity="5" />
+    <limit lower="-0.6" upper="0.6" effort="10" velocity="0.1" />
   </joint>
 
   <!-- ============================================================ -->
