@@ -112,7 +112,7 @@ class ybimu_driver(Node):
 
         imu.angular_velocity.x = self._gx_f
         imu.angular_velocity.y = self._gy_f
-        imu.angular_velocity.z = self._gz_f
+        imu.angular_velocity.z = -self._gz_f
         # ---------- 航向 yaw 低通滤波（带角度回绕） ----------
         yaw_raw = self._yaw_from_quaternion(q0, q1, q2, q3)
         if self._yaw_f is None:
@@ -121,7 +121,7 @@ class ybimu_driver(Node):
             diff = self._normalize_angle(yaw_raw - self._yaw_f)
             self._yaw_f = self._normalize_angle(self._yaw_f + self._yaw_alpha * diff)
 
-        yaw_filtered = self._yaw_f
+        yaw_filtered = -self._yaw_f
 
         # 用滤波后的 yaw 重建四元数（2D 车只关心 yaw，roll/pitch 置 0）
         imu.orientation.w = math.cos(yaw_filtered / 2.0)

@@ -2,17 +2,7 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="9a9133e0-1172-4fee-ad77-a99bfcfbf683" name="更改" comment="">
-      <change afterPath="$PROJECT_DIR$/src/rosrobot_top_control/rosrobot_top_control/odom_to_path.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/df_motor_ctr/df_motor_ctr/motor_control.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/df_motor_ctr/df_motor_ctr/motor_control.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/imu_ros2_device/imu_ros2_device/ybimu_driver.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/imu_ros2_device/imu_ros2_device/ybimu_driver.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_description/urdf/ros2ackercar.urdf" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_description/urdf/ros2ackercar.urdf" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_localization/config/ekf_params.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_localization/config/ekf_params.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_odom/config/ackermann_steering.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_odom/config/ackermann_steering.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/config/odom_display.rviz" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_top_control/config/odom_display.rviz" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/launch/run_control_all.launch.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_top_control/launch/run_control_all.launch.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/package.xml" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_top_control/package.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/setup.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_top_control/setup.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -165,7 +155,7 @@
       <workItem from="1797298620951" duration="4494000" />
       <workItem from="1797315137367" duration="14458000" />
       <workItem from="1797403970856" duration="9009000" />
-      <workItem from="1797469966422" duration="14357000" />
+      <workItem from="1797469966422" duration="14694000" />
     </task>
     <servers />
   </component>
