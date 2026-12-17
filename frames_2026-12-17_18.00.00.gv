@@ -1,0 +1,20 @@
+digraph G {
+"odom" -> "base_footprint"[label=" Broadcaster: default_authority\nAverage rate: 50.197\nBuffer length: 5.02\nMost recent transform: 1797501600.962468\nOldest transform: 1797501595.9422\n"];
+"base_link" -> "lh_Link"[label=" Broadcaster: default_authority\nAverage rate: 16.797\nBuffer length: 2.56\nMost recent transform: 1797501600.928606\nOldest transform: 1797501598.36864\n"];
+"base_footprint" -> "base_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"base_link" -> "lq_Link"[label=" Broadcaster: default_authority\nAverage rate: 16.797\nBuffer length: 2.56\nMost recent transform: 1797501600.928606\nOldest transform: 1797501598.36864\n"];
+"base_link" -> "rh_Link"[label=" Broadcaster: default_authority\nAverage rate: 16.797\nBuffer length: 2.56\nMost recent transform: 1797501600.928606\nOldest transform: 1797501598.36864\n"];
+"base_link" -> "rq_Link"[label=" Broadcaster: default_authority\nAverage rate: 16.797\nBuffer length: 2.56\nMost recent transform: 1797501600.928606\nOldest transform: 1797501598.36864\n"];
+"base_link" -> "camera_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"base_link" -> "imu_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"base_link" -> "lidar_Link2D"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"base_link" -> "lidar_Link3D"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"camera_link" -> "camera_color_frame"[label=" Broadcaster: default_authority\nAverage rate: 20.874\nBuffer length: 2.108\nMost recent transform: 1797501600.904342\nOldest transform: 1797501598.796485\n"];
+"camera_link" -> "camera_depth_frame"[label=" Broadcaster: default_authority\nAverage rate: 10.437\nBuffer length: 2.108\nMost recent transform: 1797501600.904342\nOldest transform: 1797501598.796485\n"];
+"camera_color_frame" -> "camera_color_optical_frame"[label=" Broadcaster: default_authority\nAverage rate: 10.437\nBuffer length: 2.108\nMost recent transform: 1797501600.904342\nOldest transform: 1797501598.796485\n"];
+"camera_depth_frame" -> "camera_depth_optical_frame"[label=" Broadcaster: default_authority\nAverage rate: 10.437\nBuffer length: 2.108\nMost recent transform: 1797501600.904342\nOldest transform: 1797501598.796485\n"];
+edge [style=invis];
+ subgraph cluster_legend { style=bold; color=black; label ="view_frames Result";
+"Recorded at time: 1797501600.9954655"[ shape=plaintext ] ;
+}->"odom";
+}

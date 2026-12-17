@@ -16,8 +16,8 @@ joy_bridge:
       ch01:
         raw_min: 192
         raw_max: 1792
-        out_min: -0.3    # 直接映射成为角速度
-        out_max: 0.3
+        out_min: -0.2    # 直接映射成为角速度
+        out_max: 0.2
       ch02:
         raw_min: 192
         raw_max: 1792
@@ -26,8 +26,8 @@ joy_bridge:
       ch03:
         raw_min: 192
         raw_max: 1792
-        out_min: -0.5     # 直接映射成线速度
-        out_max: 0.5
+        out_min: -0.4     # 直接映射成线速度
+        out_max: 0.4
       ch04:
         raw_min: 192
         raw_max: 1792

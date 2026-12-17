@@ -586,7 +586,7 @@ class channel_MBRTU(Node):
         v_l = self.rpm_to_rad_per_sec(self.l_rpm_v_) * self.left_dir_sign
         v_r = self.rpm_to_rad_per_sec(self.r_rpm_v_) * self.right_dir_sign
 
-        rad_result_l = self.result_l_rpm * math.pi * 2
+        rad_result_l = -self.result_l_rpm * math.pi * 2
         rad_result_r = self.result_r_rpm * math.pi * 2
 
         joint = JointState()

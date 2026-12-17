@@ -66,8 +66,8 @@ ackermann_steering_controller:
 
 
 
-    open_loop: true                       # false：使用编码器闭环计算；true：开环估算
-    position_feedback: false
+    open_loop: false                       # false：使用编码器闭环计算；true：开环估算
+    position_feedback: true
     publish_rate: 50.0                    # 里程计发布频率（Hz）
     velocity_rolling_window_size: 10      # 速度平滑窗口大小（保留最近10次数据进行平滑）
 

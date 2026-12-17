@@ -225,7 +225,7 @@ class FrontSteeringNode(Node):
         self._home_retry_count = 0
         self._max_home_retry = 3
 
-
+        self.real_pulse_ = 0.0
 
         # 转向命令状态
         self._cmd_angle_rad = 0.0
@@ -534,19 +534,29 @@ class FrontSteeringNode(Node):
             # self.ready = True # 回零归中完成，允许后续定位指令
             self._last_sent_pulses = None # 最后一次的脉冲数
             self.get_logger().info(f'前轮转向就绪，归中位置={self.center_pos}')
+
+    def _read_real_pulse(self):
+        """读取实时脉冲数（带符号）。失败返回 None。"""
+        regs = self._read_regs(0x32, 3)
+        if regs is None or len(regs) < 3:
+            return None
+        sign, high, low = regs[0], regs[1], regs[2]
+        raw = ((high << 8) | low) & 0xFFFF
+        return -raw if sign else raw  # 带符号脉冲数
+    
     """更新当前电机角度"""
     def _update_real_steering_angle(self):
         """读取实时位置（0x36）并换算为前轮转向角（度/弧度）。"""
-        motor_deg = self._read_real_position()
-        if motor_deg is None:
-            return
-        # 电机轴角度 -> 电机脉冲数（默认 16 细分：3200 脉冲/圈）
-        motor_pulses = motor_deg * 3200.0 / 360.0
-        steering_pulses = motor_pulses - self.center_pos
-        steering_deg = steering_pulses / self._pulses_per_degree
-        # 前轮转向角，前轮转向弧度
-        self._real_steering_deg = steering_deg
-        self._real_steering_rad = math.radians(steering_deg)
+        self._real_steering_deg = self._read_real_position()
+        # if motor_deg is None:
+        #     return
+        # # 电机轴角度 -> 电机脉冲数（默认 16 细分：3200 脉冲/圈）
+        # motor_pulses = motor_deg * 3200.0 / 360.0
+        # steering_pulses = motor_pulses - self.center_pos
+        # steering_deg = steering_pulses / self._pulses_per_degree
+        # # 前轮转向角，前轮转向弧度
+        # self._real_steering_deg = steering_deg
+        # self._real_steering_rad = math.radians(self._real_steering_deg)
         # self._real_pos_valid = True
 
     # ==================== 循环线程 =====================================
@@ -595,8 +605,8 @@ class FrontSteeringNode(Node):
                 # self._publish_real_feedback()
 
                 # 4.每个周期读取实时位置，更新前轮转向角
-                self._update_real_steering_angle()
-
+                # self._update_real_steering_angle()
+                self.real_pulse_ = self._read_real_pulse()
                 # 状态日志更新部分，后期运行可删除
                 log_counter += 1
                 if log_counter % 50 == 0:
@@ -626,12 +636,17 @@ class FrontSteeringNode(Node):
         if not msg.data:
             return
         self.base_rad = (msg.data[0] + msg.data[1]) / 2.0
-        # self.get_logger().info(f'{msg.data[0]}-{msg.data[1]}-平均{self.base_rad}')
+
         # 航向保持 PID 修正（度）
         # heading_correction_deg = self._compute_heading_correction(base_rad)
         # 根据线速度和角速度以及车架计算前轮转向角
         # delta  = self.cmd_vel_to_delta_(linear_x=linear_x,angular_z=angular_z)
         pulse,deg = self.delta_to_pulse(self.base_rad)
+        real_deg = self.pulse_to_wheel_angle(self.real_pulse_)
+        # 角度转换成弧度
+        base_rad = math.radians(real_deg)
+        self.get_logger().info(
+            f'{real_deg:.1f}-Acker平均{self.base_rad:.1f}/{self.real_pulse_:.1f}/{self._current_yaw}')
         # PID补偿添加位置
         self._current_target_pulses = pulse
         # 值改变发送一次标志位
@@ -639,8 +654,29 @@ class FrontSteeringNode(Node):
             self._pos_change_trig = True
             self._pos_last_ = self._current_target_pulses
 
-        self._publish_feedback(self.base_rad)
+        self._publish_feedback(base_rad)
 
+    def pulse_to_wheel_angle(self, pulse: float) -> float:
+        """脉冲 -> 前轮角度(deg)。兼容 steer_table_motordeg 升序或降序。"""
+        xs = list(self.steer_table_motordeg)  # 脉冲
+        ys = list(self.steer_table_wheeldeg)  # 车轮角度
+
+        # 若脉冲表是降序，把两表一起反转成升序，bisect_left 才能用
+        if xs[0] > xs[-1]:
+            xs = xs[::-1]
+            ys = ys[::-1]
+
+        if pulse <= xs[0]:
+            return float(ys[0])
+        if pulse >= xs[-1]:
+            return float(ys[-1])
+
+        i = bisect_left(xs, pulse) - 1
+        if i < 0:
+            i = 0
+        x0, x1 = xs[i], xs[i + 1]
+        t = (pulse - x0) / (x1 - x0)
+        return ys[i] + t * (ys[i + 1] - ys[i])
     def _publish_feedback(self, steer_rad):
         """根据专项指令，将关节状态发布，给后轮驱动节点，然后通过后轮驱动节点将数据再发布成关节状态。"""
         msg = JointState()
