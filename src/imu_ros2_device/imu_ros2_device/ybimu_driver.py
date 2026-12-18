@@ -144,9 +144,9 @@ class ybimu_driver(Node):
             0.0, 0.0, 0.01,
         ]
         imu.angular_velocity_covariance = [
-            0.02, 0.0, 0.0,
-            0.0, 0.02, 0.0,
-            0.0, 0.0, 0.02,
+            0.01, 0.0, 0.0,
+            0.0, 0.01, 0.0,
+            0.0, 0.0, 0.01,
         ]
         imu.linear_acceleration_covariance = [
             0.05, 0.0, 0.0,
