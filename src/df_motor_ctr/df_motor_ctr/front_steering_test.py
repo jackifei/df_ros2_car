@@ -274,6 +274,7 @@ class FrontSteeringNode(Node):
 
         # 按钮被按下状态
         self._button_preess_status = False
+        self._reset_btn_prev = False
 
         # ---- 串口线程 ----
         self._stop_event = threading.Event()
@@ -301,7 +302,7 @@ class FrontSteeringNode(Node):
            JoyState, '/joy_state', self._joy_state_callback, 10)
 
         # 发布当前目标脉冲，供标定脚本采集
-        self.steer_pulse_pub = self.create_publisher(Float64, '/hardware/steer_pulse', 10)
+        # self.steer_pulse_pub = self.create_publisher(Float64, '/hardware/steer_pulse', 10)
 
         # # ---- 标定完成检测定时器（20Hz） ----
         # self._calib_timer = self.create_timer(0.02, self._calibration_tick)
@@ -617,11 +618,11 @@ class FrontSteeringNode(Node):
                     # self.get_logger().info(resp)
                     if status is not None:
                         status_val = status[0]
-                        # self.get_logger().info(
-                        #     f'实时转向角={self._real_steering_deg:.2f}°, '
-                        #     f'使能={bool(status_val & STATUS_ENS)}, '
-                        #     f'到位={bool(status_val & STATUS_PRF)}, '
-                        #     f'堵转={bool(status_val & STATUS_CGI)}')
+                        self.get_logger().info(
+                            f'实时转向角={self._real_steering_deg:.2f}°, '
+                            f'使能={bool(status_val & STATUS_ENS)}, '
+                            f'到位={bool(status_val & STATUS_PRF)}, '
+                            f'堵转={bool(status_val & STATUS_CGI)}')
             except Exception as exc:  # noqa: BLE001
                 self.get_logger().debug(f'通讯循环异常: {exc}')
         # 退出前断开使能（串口仍由本线程独占）
@@ -654,9 +655,9 @@ class FrontSteeringNode(Node):
         self._current_target_pulses = pulse
 
         # 发布目标脉冲（标定用）
-        pulse_msg = Float64()
-        pulse_msg.data = float(self._current_target_pulses)
-        self.steer_pulse_pub.publish(pulse_msg)
+        # pulse_msg = Float64()
+        # pulse_msg.data = float(self._current_target_pulses)
+        # self.steer_pulse_pub.publish(pulse_msg)
 
         # 值改变发送一次标志位
         if self._pos_last_ != self._current_target_pulses and self._pos_change_trig == False:
@@ -914,6 +915,16 @@ class FrontSteeringNode(Node):
         ]
         switch06 = msg.switch06
         switch07 = msg.switch07
+        # self.get_logger().info(f'{raw_channels}')
+        channel_8 = raw_channels[7]
+        # self.get_logger().info(f'{channel_8}')
+        # ---- 复位前轮转向电机故障：switch07 上升沿触发一次 ----
+        if channel_8 >= 1700 and not self._reset_btn_prev:
+            self._req_clear_error = True
+            self.get_logger().warn('手柄触发：复位前轮转向电机故障')
+            self._reset_btn_prev = True
+        if channel_8 <= 1700:
+            self._reset_btn_prev = False
 
         # 增加开关状态，用来启动定速前进
         if not switch06 :

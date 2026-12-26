@@ -35,7 +35,7 @@ def generate_launch_description():
                 '--z', '0',
                 '--roll', '0',
                 '--pitch', '0',
-                '--yaw', '0.1',           # 180° = pi ≈ 3.14159
+                '--yaw', '-0.11',           # 180° = pi ≈ 3.14159
                 '--frame-id', 'lidar_Link2D',   # URDF 里的雷达安装帧
                 '--child-frame-id', 'lidar_Link_sub',  # 旋转后的帧
             ],

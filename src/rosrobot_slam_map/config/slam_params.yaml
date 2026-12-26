@@ -3,7 +3,7 @@ slam_toolbox:
      #---------- 坐标系（注意：ROS 2 中 frame_id 绝对不能带前导斜杠） ----------
     odom_frame: odom
     map_frame: map
-    base_frame: base_link
+    base_frame: base_footprint
     restamp_tf: false
     transform_publish_period: 0.02  # TF 发布周期，单位：秒（默认：0.02，设为 0 则不发布里程计）
     transform_timeout: 0.2          # TF查询超时时间
@@ -24,7 +24,7 @@ slam_toolbox:
     # ---------- 地图参数 ----------
     odom_linear_covariance: 0.5
     resolution: 0.04                # 地图分辨率（米/像素），越小越精细但内存越大
-    map_update_interval: 1.5        # 全图更新间隔（秒），数值越大更新越慢
+    map_update_interval: 1.0        # 全图更新间隔（秒），数值越大更新越慢
     map_name: map
     map_file_name: map
     map_start_at_dock: false

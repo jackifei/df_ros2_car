@@ -191,7 +191,7 @@ class JoyBridgeNode(Node):
         out.ch05 = us_values[4]
         out.ch06 = us_values[5] # 航向标定
         out.ch07 = us_values[6] # 启动导航 上升沿有效
-        out.ch08 = us_values[7]
+        out.ch08 = us_values[7] # 复位转向电机故障
         out.ch09 = us_values[8]
         out.ch10 = us_values[9]
 
