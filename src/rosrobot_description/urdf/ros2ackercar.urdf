@@ -252,13 +252,13 @@
   <joint name="lidar_Link2D_joint" type="fixed">
     <parent link="base_link" />
     <child  link="lidar_Link2D" />
-    <origin xyz="0.475 0 0.3" rpy="0 0 0" />      <!-- ★ 2D单线激光雷达位置 -->
+    <origin xyz="0.475 0 0.2" rpy="0 0 0" />      <!-- ★ 2D单线激光雷达位置 -->
   </joint>
 
   <joint name="imu_joint" type="fixed">
     <parent link="base_link" />
     <child  link="imu_link" />
-    <origin xyz="0.475 0 0.2" rpy="0 0 0" />      <!-- ★ IMU 位置 -->
+    <origin xyz="-0.475 0 0.1" rpy="0 0 0" />      <!-- ★ IMU 位置 -->
   </joint>
   <joint name="camera_link_joint" type="fixed">
     <parent link="base_link" />

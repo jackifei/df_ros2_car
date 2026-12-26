@@ -300,6 +300,9 @@ class FrontSteeringNode(Node):
         self._calib_sub = self.create_subscription(
            JoyState, '/joy_state', self._joy_state_callback, 10)
 
+        # 发布当前目标脉冲，供标定脚本采集
+        self.steer_pulse_pub = self.create_publisher(Float64, '/hardware/steer_pulse', 10)
+
         # # ---- 标定完成检测定时器（20Hz） ----
         # self._calib_timer = self.create_timer(0.02, self._calibration_tick)
 
@@ -649,6 +652,12 @@ class FrontSteeringNode(Node):
             f'{real_deg:.1f}-Acker平均{self.base_rad:.1f}/{self.real_pulse_:.1f}/{self._current_yaw}')
         # PID补偿添加位置
         self._current_target_pulses = pulse
+
+        # 发布目标脉冲（标定用）
+        pulse_msg = Float64()
+        pulse_msg.data = float(self._current_target_pulses)
+        self.steer_pulse_pub.publish(pulse_msg)
+
         # 值改变发送一次标志位
         if self._pos_last_ != self._current_target_pulses and self._pos_change_trig == False:
             self._pos_change_trig = True

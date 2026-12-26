@@ -36,6 +36,7 @@ setup(
             # 'wheel_dir = df_motor_ctr.wheel_dir_pwm:main',   # 转向控制（旧舵机版）
             'front_steering = df_motor_ctr.front_steering:main',  # 转向控制（步进电机版）
             'front_steering_test = df_motor_ctr.front_steering_test:main',  # 转向控制测试程序（步进电机版）
+            'steering_calib_collect = df_motor_ctr.steering_calib_collect:main',  # 转向角标定采集
         ],
     },
 )

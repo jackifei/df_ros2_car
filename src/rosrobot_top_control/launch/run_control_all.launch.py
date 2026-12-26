@@ -181,6 +181,23 @@ def generate_launch_description():
 			name='odom_to_path',
 			output='screen',
 		))
+
+		# ============================================================
+		# 3. 启动2D雷达扫描，lidar 启动雷达扫描 —— 可视化
+		# ============================================================
+		lidar2D_config_path = os.path.join(
+			get_package_share_directory('lidar_pkg'),
+			'config',
+			'lidar_params.yaml'
+		)
+		nodes.append(Node(
+			package='lidar_pkg',
+			executable='lidar_node',
+			name='lidar_node',
+			output='screen',
+			parameters=[lidar2D_config_path]
+		))
+
 		# ============================================================
 		# 10. RViz2 —— 可视化
 		#    使用 odom_display.rviz 配置：

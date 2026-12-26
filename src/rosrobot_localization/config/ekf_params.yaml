@@ -10,8 +10,8 @@
 #
 # 关键说明：
 #   - 阿克曼控制器默认发布话题为 /ackermann_steering_controller/odometry。
-#   - 本项目 IMU 节点目前只发布 orientation，不发布角速度和线加速度，
-#     因此 imu0 只融合 yaw，不融合 vyaw/ax/ay。
+#   - 本项目 IMU 提供 orientation 与角速度，
+#imu0 只融合 vyaw（真实转弯率），不融合绝对 yaw（零位不一致）与 ax/ay（杠杆臂/低速噪声）。
 #   - two_d_mode: true 时，z/roll/pitch/vz/vroll/vpitch 不参与更新，
 #     但协方差矩阵仍必须是完整 15x15。
 # =============================================================================

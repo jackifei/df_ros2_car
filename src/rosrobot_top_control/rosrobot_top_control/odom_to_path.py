@@ -25,8 +25,8 @@ class OdomToPath(Node):
         self.path.header.stamp = self.get_clock().now().to_msg()
         self.path.poses.append(pose)
 
-        if len(self.path.poses) > 5000:
-            self.path.poses = self.path.poses[-5000:]
+        if len(self.path.poses) > 10000:
+            self.path.poses = self.path.poses[-10000:]
 
         self.pub.publish(self.path)
 
