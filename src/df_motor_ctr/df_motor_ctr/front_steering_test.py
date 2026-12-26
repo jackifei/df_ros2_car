@@ -915,10 +915,8 @@ class FrontSteeringNode(Node):
         ]
         switch06 = msg.switch06
         switch07 = msg.switch07
-        # self.get_logger().info(f'{raw_channels}')
         channel_8 = raw_channels[7]
-        # self.get_logger().info(f'{channel_8}')
-        # ---- 复位前轮转向电机故障：switch07 上升沿触发一次 ----
+        # ---- 复位前轮转向电机故障：channel_8 上升沿触发一次 ----
         if channel_8 >= 1700 and not self._reset_btn_prev:
             self._req_clear_error = True
             self.get_logger().warn('手柄触发：复位前轮转向电机故障')

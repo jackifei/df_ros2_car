@@ -3,14 +3,7 @@
   <component name="ChangeListManager">
     <list default="true" id="9a9133e0-1172-4fee-ad77-a99bfcfbf683" name="更改" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/df_joy_bridge/df_joy_bridge/joy_bridge.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/df_joy_bridge/df_joy_bridge/joy_bridge.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/df_lidar_pkg/launch/lidar.launch.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/df_lidar_pkg/launch/lidar.launch.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/df_motor_ctr/df_motor_ctr/front_steering_test.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/df_motor_ctr/df_motor_ctr/front_steering_test.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_description/urdf/ros2ackercar.urdf" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_description/urdf/ros2ackercar.urdf" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_slam_map/config/slam_params.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_slam_map/config/slam_params.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/config/odom_display.rviz" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_top_control/config/odom_display.rviz" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/launch/run_control_all.launch.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_top_control/launch/run_control_all.launch.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/控制说明.md" beforeDir="false" afterPath="$PROJECT_DIR$/src/控制说明.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -170,7 +163,7 @@
       <workItem from="1797821224164" duration="3224000" />
       <workItem from="1798177112773" duration="3047000" />
       <workItem from="1798249007716" duration="16272000" />
-      <workItem from="1798273703814" duration="1588000" />
+      <workItem from="1798273703814" duration="2241000" />
     </task>
     <servers />
   </component>
