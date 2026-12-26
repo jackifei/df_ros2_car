@@ -2,16 +2,8 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="9a9133e0-1172-4fee-ad77-a99bfcfbf683" name="更改" comment="">
-      <change afterPath="$PROJECT_DIR$/src/df_motor_ctr/df_motor_ctr/steering_calib_collect.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/df_lidar_pkg/config/lidar_params.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/src/df_lidar_pkg/config/lidar_params.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/df_motor_ctr/config/front_steering.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/src/df_motor_ctr/config/front_steering.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/df_motor_ctr/df_motor_ctr/front_steering_test.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/df_motor_ctr/df_motor_ctr/front_steering_test.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/df_motor_ctr/setup.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/df_motor_ctr/setup.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_description/urdf/ros2ackercar.urdf" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_description/urdf/ros2ackercar.urdf" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_localization/config/ekf_params.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_localization/config/ekf_params.yaml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/launch/run_control_all.launch.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_top_control/launch/run_control_all.launch.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/rosrobot_top_control/rosrobot_top_control/odom_to_path.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/rosrobot_top_control/rosrobot_top_control/odom_to_path.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -169,7 +161,7 @@
       <workItem from="1797561339445" duration="6789000" />
       <workItem from="1797821224164" duration="3224000" />
       <workItem from="1798177112773" duration="3047000" />
-      <workItem from="1798249007716" duration="8992000" />
+      <workItem from="1798249007716" duration="10555000" />
     </task>
     <servers />
   </component>

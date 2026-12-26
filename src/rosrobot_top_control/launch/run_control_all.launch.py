@@ -186,7 +186,7 @@ def generate_launch_description():
 		# 3. 启动2D雷达扫描，lidar 启动雷达扫描 —— 可视化
 		# ============================================================
 		lidar2D_config_path = os.path.join(
-			get_package_share_directory('lidar_pkg'),
+			get_package_share_directory('df_lidar_pkg'),
 			'config',
 			'lidar_params.yaml'
 		)
@@ -197,7 +197,25 @@ def generate_launch_description():
 			output='screen',
 			parameters=[lidar2D_config_path]
 		))
-
+		# ============================================================
+		# 4. 添加Z轴180度旋转的静态坐标变换,我的雷达是反装的
+		# ============================================================
+		# nodes.append(Node(
+		# 	package='tf2_ros',
+		# 	executable='static_transform_publisher',
+		# 	name='lidar_z_rotation',
+		# 	output='screen',
+		# 	arguments=[
+		# 		'--x', '0',
+		# 		'--y', '0',
+		# 		'--z', '0',
+		# 		'--roll', '0',
+		# 		'--pitch', '0',
+		# 		'--yaw', '-0.09',  # 绕Z轴旋转180度
+		# 		'--frame-id', 'lidar_Link',  # 要旋转的link名称id
+		# 		'--child-frame-id', 'lidar_Link_sub'  # 变换后的id，然后雷达的发布节点需要绑定此sub节点
+		# 	]
+		# ))
 		# ============================================================
 		# 10. RViz2 —— 可视化
 		#    使用 odom_display.rviz 配置：
@@ -237,25 +255,7 @@ def generate_launch_description():
 		# 	output='screen',
 		# 	parameters=[lidar_config_path]
 		# ))
-		# ============================================================
-		# 4. 添加Z轴180度旋转的静态坐标变换,我的雷达是反装的
-		# ============================================================
-		# nodes.append(Node(
-		# 	package='tf2_ros',
-		# 	executable='static_transform_publisher',
-		# 	name='lidar_z_rotation',
-		# 	output='screen',
-		# 	arguments=[
-		# 		'--x', '0',
-		# 		'--y', '0',
-		# 		'--z', '0',
-		# 		'--roll', '0',
-		# 		'--pitch', '0',
-		# 		'--yaw', '-0.09',  # 绕Z轴旋转180度
-		# 		'--frame-id', 'lidar_Link',  # 要旋转的link名称id
-		# 		'--child-frame-id', 'lidar_Link_sub'  # 变换后的id，然后雷达的发布节点需要绑定此sub节点
-		# 	]
-		# ))
+
 		# ============================================================
 		# 11. launch 启动  服务器桥接， 9090端口
 		# ============================================================

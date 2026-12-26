@@ -648,8 +648,8 @@ class FrontSteeringNode(Node):
         real_deg = self.pulse_to_wheel_angle(self.real_pulse_)
         # 角度转换成弧度
         base_rad = math.radians(real_deg)
-        self.get_logger().info(
-            f'{real_deg:.1f}-Acker平均{self.base_rad:.1f}/{self.real_pulse_:.1f}/{self._current_yaw}')
+        # self.get_logger().info(
+        #     f'{real_deg:.1f}-Acker平均{self.base_rad:.1f}/{self.real_pulse_:.1f}/{self._current_yaw:.2f}')
         # PID补偿添加位置
         self._current_target_pulses = pulse
 
